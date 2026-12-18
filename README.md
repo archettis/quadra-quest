@@ -45,6 +45,13 @@ Après `build.js`, ajouter et pousser `index.html` avec les sources : GitHub Pag
 - **Polices** : Google Fonts (Dela Gothic One, Atkinson Hyperlegible, STIX Two Text), avec polices de secours.
 - **Progression locale** : liée à l'adresse et au navigateur ; changer d'adresse ou de téléphone la remet à zéro, sauf avec le code de sauvegarde.
 
+## Fonctions de jeu
+
+- Boss = prédateurs réels du capybara (un par bassin) avec coffre surprise ; événement du jour (XP ×2) ; réactions aux séries.
+- Jeux : Défi chrono, Survie, Chasse à l'erreur (`hunt`).
+- Capybara : accessoires, trophées de boss, bains décoratifs.
+- Profil : statistiques de la semaine, point faible, rappel quotidien (fichier agenda .ics) ; récap hebdomadaire.
+
 ## À faire
 
 - Cours de référence : notation et présentation intégrées (voir `docs/methode-cours.md`). Les 12 mondes couvrent maintenant tout le plan du cours (compléter le carré, somme et produit, factorisation, fractions, bicarrées).

@@ -39,7 +39,7 @@ for (const g in G) {
 }
 console.log(parseNum('−3/2'), parseNum('1,5'), parseNum('-0,5'), parseNum('abc'));
 const strip = h => h.replace(/<[^>]+>/g, '').replace(/&gt;/g, '>').replace(/&lt;/g, '<');
-if (process.argv[2] === 'samples') for (const g of ['cp1','cp2','cp3','cp4','cp5','sp1','sp2','sp3','sp4','sp5','spm','fa1','fa2','fa3','fr1','fr2','fr3','fr4','fr5','fr6','fr7','bc1','bc2','bc3','bc4','dg1','dg2','dg3']) {
+if (process.argv[2] === 'samples') for (const g of ['cp1','cp2','cp3','cp4','cp5','sp1','sp2','sp3','sp4','sp5','spm','fa1','fa2','fa3','fr1','fr2','fr3','fr4','fr5','fr6','fr7','bc1','bc2','bc3','bc4','dg1','dg2','dg3','hunt']) {
   const q = makeQ(g); console.log('\n== ' + g + ' [' + q.k + ']\n' + strip(q.p) + '\n-> ' + (q.k === 'mcq' ? strip(q.ch[q.ans]) : q.k === 'order' ? '(ordre)' : strip(q.ansH)) + '\n' + strip(q.ex).slice(0, 700)); }
 console.log('erreurs :', errs);
 process.exit(errs ? 1 : 0);

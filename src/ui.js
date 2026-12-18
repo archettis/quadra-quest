@@ -44,9 +44,9 @@ const today=()=>dkey(new Date());
 const dayNum=k=>{const [y,m,d]=k.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
 function fresh(){return {v:2,name:'',xp:0,gems:20,owned:['yuzu'],sym:'Δ',sound:true,free:false,
   streak:{count:0,best:0,last:null,freezes:0},daily:{date:today(),xp:0},
-  worlds:W.map(()=>({theory:false,trainings:0,best:0,boss:false})),mistakes:[],ach:{},
-  capy:{acc:{tete:'yuzu',yeux:null,cou:null,dos:null},stage:0},facts:[],
-  stats:{answered:0,correct:0,lessons:0,perfect:0,maxCombo:0,chronoBest:0,reviewFixed:0}}}
+  worlds:W.map(()=>({theory:false,trainings:0,best:0,boss:false})),mistakes:[],ach:{},gs:[],log:[],remind:'18:00',recapAt:today(),
+  capy:{acc:{tete:'yuzu',yeux:null,cou:null,dos:null},decor:null,stage:0},facts:[],
+  stats:{answered:0,correct:0,lessons:0,perfect:0,maxCombo:0,chronoBest:0,reviewFixed:0,survieBest:0,huntBest:0}}}
 function merge(base,obj){if(!obj||typeof obj!=='object')return base;for(const k in base){if(!(k in obj))continue;if(base[k]&&typeof base[k]==='object'&&!Array.isArray(base[k]))base[k]=merge(base[k],obj[k]);else base[k]=obj[k]}
   if(Array.isArray(obj.worlds)){const old=['camp','foret','grottes','pont','mine','circuit','vallee','labo'];base.worlds=W.map((w,i)=>{const o=obj.worlds.length===W.length?obj.worlds[i]:obj.worlds[old.indexOf(w.id)];return Object.assign({theory:false,trainings:0,best:0,boss:false},o||{})})}return base}
 let storageOK=true;
@@ -86,7 +86,7 @@ function checkStreakOnLoad(){const t=today();if(S.daily.date!==t)S.daily={date:t
   const missed=dayNum(t)-dayNum(S.streak.last)-1;if(missed<=0)return;
   if(S.streak.freezes>=missed){S.streak.freezes-=missed;const y=new Date();y.setDate(y.getDate()-1);S.streak.last=dkey(y);setTimeout(()=>toast('shield','Bouclier utilisé','Ta série est sauvée.'),600)}
   else S.streak.count=0;save()}
-function addXP(n){const t=today();if(S.daily.date!==t)S.daily={date:t,xp:0};const before=S.daily.xp,l0=lvl(S.xp);S.daily.xp+=n;S.xp+=n;
+function addXP(n){const t=today();if(S.daily.date!==t)S.daily={date:t,xp:0};const before=S.daily.xp,l0=lvl(S.xp);S.daily.xp+=n;S.xp+=n;logDay(0,0,n);
   if(before<GOAL&&S.daily.xp>=GOAL){U.ev.goal=true;const y=dayNum(t)-1;if(S.streak.last&&dayNum(S.streak.last)===y)S.streak.count++;else if(S.streak.last!==t)S.streak.count=1;S.streak.last=t;S.streak.best=Math.max(S.streak.best,S.streak.count);
     toast('flame','Bain du jour rempli',`Série : ${S.streak.count} jour${S.streak.count>1?'s':''}`)}
   const l1=lvl(S.xp);if(l1>l0){U.ev.lvl=true;S.gems+=10;toast('arrowup',`Niveau ${l1}`,`${title(l1)} · +10 diamants`);snd('lvl')}}
@@ -105,15 +105,15 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 /* ===================== ÉTAT D'INTERFACE ===================== */
 let U={screen:S.name?'map':'welcome',tw:0,ti:0,modal:null,res:null,ev:{},openW:null,slot:'tete',dex:null};
 let LS=null,timer=null;
-const OK_MSG=['Bien joué','Exact','Propre','Parfait','Bien vu','Nickel'];
-const BAD_MSG=['Presque !','Pas tout à fait','On corrige ensemble'];
+const OK_MSG=['Bien joué','Exact','Propre','Facile pour toi','Bien vu','Nickel','Sans trembler'];
+const BAD_MSG=['Raté. Ça arrive.','Le piège classique, il t’a eu','Aïe. Regarde la correction','Pas cette fois','Presque !'];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=sel=>document.querySelector(sel);
 const worldOpen=i=>S.free||i===0||S.worlds[i-1].boss;
 const curW=()=>{for(let i=0;i<W.length;i++)if(worldOpen(i)&&!S.worlds[i].boss)return i;let k=0;for(let i=0;i<W.length;i++)if(worldOpen(i))k=i;return k};
 const starsOf=b=>b>=95?3:b>=75?2:1;
 
-function capyBath(svg,w=230,wh=40){return `<div class="capyb" style="width:${w}px"><div class="basin" style="width:${Math.round(w*1.15)}px;height:${Math.round(w*.5)}px"></div><div class="cs">${svg}</div><div class="wat" style="width:${Math.round(w*1.1)}px;height:${wh}px;border-radius:0 0 ${w}px ${w}px / 0 0 ${wh}px ${wh}px"></div><div class="wtop" style="width:${Math.round(w*1.1)}px;bottom:${wh-12}px"></div></div>`}
+function capyBath(svg,w=230,wh=40,dc){dc=dc===undefined?S.capy.decor:dc;return `<div class="capyb ${dc?'dc-'+dc:''}" style="width:${w}px"><div class="basin" style="width:${Math.round(w*1.15)}px;height:${Math.round(w*.5)}px"></div><div class="cs">${svg}</div><div class="wat" style="width:${Math.round(w*1.1)}px;height:${wh}px;border-radius:0 0 ${w}px ${w}px / 0 0 ${wh}px ${wh}px"></div><div class="wtop" style="width:${Math.round(w*1.1)}px;bottom:${wh-12}px"></div></div>`}
 function bathGauge(pct,big,small,size=78){const p=Math.max(0,Math.min(100,pct));return `<div class="bath" style="width:${size}px;height:${size}px" role="img" aria-label="${big} ${small}"><div class="lvl" style="height:${p}%"></div><div class="surf" style="bottom:calc(${p}% - 6px);${p<=0||p>=100?'display:none':''}"></div><div class="lab"><b style="font-size:${Math.round(size*.24)}px">${big}</b>${small}</div></div>`}
 
 /* ===================== ÉCRANS ===================== */
@@ -122,16 +122,22 @@ function topBar(){const l=lvl(S.xp),lo=xpFor(l),hi=xpFor(l+1),pct=Math.round((S.
   <div class="lv"><div class="lv-row"><b>Niv. ${l}</b><span>${esc(S.name)} · ${title(l)}</span></div><div class="bar" role="img" aria-label="${pct} % du niveau"><i style="width:${pct}%"></i></div></div>
   <div class="cnt" style="color:${hot?'var(--coral)':'var(--muted)'}" title="Série de jours">${ic('flame',20)}<span>${S.streak.count}</span></div>
   <div class="cnt" style="color:var(--mint)" title="Diamants">${ic('gem',20)}<span>${S.gems}</span></div></header>`}
-function navBar(){const it=[['map','map','Carte'],['chrono','timer','Chrono'],['capy','bath','Capy'],['profile','user','Profil']];
+function navBar(){const it=[['map','map','Carte'],['chrono','timer','Jeux'],['capy','bath','Capy'],['profile','user','Profil']];
   const cur=U.screen==='dex'?'capy':U.screen;
   return `<nav class="nav" aria-label="Navigation">${it.map(([k,i,n])=>`<button class="${cur===k?'on':''}" data-a="nav" data-s="${k}" ${cur===k?'aria-current="page"':''}>${ic(i,24)}${n}</button>`).join('')}</nav>`}
 const frame=(inner,top=true)=>`${top?topBar():''}<main class="scroll" id="sc">${inner}</main>${navBar()}`;
 
+function resumeHTML(dx){const w=curW(),st=S.worlds[w],ev=dailyEvent();let what=!st.theory?'lire la théorie':st.trainings<1?'premier entraînement':!st.boss?(st.trainings<2?'un autre entraînement':`affronter ${BOSSES[w].n.toLowerCase()}`):'continuer';
+  let h=`<button class="btn" data-a="resume" style="width:100%;justify-content:flex-start;gap:12px;text-align:left;padding:12px 18px">${ic('next',22)}<span style="display:flex;flex-direction:column;line-height:1.2"><b>Continuer</b><small style="font-weight:600;opacity:.8">${wName(w)} · ${what}</small></span></button>`;
+  const hr=new Date().getHours();if(S.streak.count>0&&dx===0&&hr>=17)h+=`<div class="linkrow" style="color:var(--coral)">${ic('flame',20,'var(--coral)')}<span>Ta série de ${S.streak.count} jour${S.streak.count>1?'s':''} s’arrête ce soir. Un seul entraînement la sauve.</span></div>`;
+  if(ev!==null)h+=`<div class="linkrow">${ic('bolt',20,'var(--yuzu)')}<span><b>Événement du jour</b> : XP ×2 en entraînement dans « ${wName(ev)} »</span></div>`;
+  return h}
 function mapHTML(){
   const dx=S.daily.date===today()?S.daily.xp:0,left=Math.max(0,GOAL-dx);
   const open=U.openW??curW();
   const dailyTxt=left?`Encore ${left} XP pour remplir ton bain${S.streak.count?` et garder ta série de ${S.streak.count} jour${S.streak.count>1?'s':''}`:' et lancer ta série'}.`:'Ton bain est plein pour aujourd’hui. Tout ce que tu gagnes en plus compte quand même.';
   let h=`<div class="pad"><section class="daily">${bathGauge(dx/GOAL*100,Math.min(dx,GOAL),`sur ${GOAL} XP`)}<div><h2>Bain du jour</h2><p>${dailyTxt}</p></div></section>`;
+  h+=resumeHTML(dx);
   if(S.mistakes.length)h+=`<button class="linkrow" data-a="review">${ic('bulb',20,'var(--yuzu)')}<span>Réviser mes ${S.mistakes.length} erreur${S.mistakes.length>1?'s':''}</span>${ic('next',18,'var(--muted)')}</button>`;
   W.forEach((w,i)=>{const st=S.worlds[i],ok=worldOpen(i),isOpen=ok&&open===i;
     const cls=!ok?'lock':st.boss?'done':i===curW()?'cur':'';
@@ -170,6 +176,7 @@ function buildQueue(mode,w){
   if(mode==='train'){let list=[];while(list.length<8)list.push(...shuffle(W[w].gens));list=list.slice(0,8);
     if(w>0){list[7]=pick(W[ri(0,w-1)].gens);if(w>1)list[6]=pick(W[ri(0,w-1)].gens)}return shuffle(list)}
   if(mode==='boss'){let list=[];while(list.length<10)list.push(...shuffle(W[w].gens));return list.slice(0,10)}
+  if(mode==='hunt')return Array(6).fill('hunt');
   if(mode==='review')return [...new Set(S.mistakes)].slice(0,8);
   return [];
 }
@@ -180,6 +187,7 @@ function nextQ(){LS.cur=LS.queue.shift();LS.q=makeQ(LS.cur.g);LS.n++;resetAnswer
 function resetAnswer(){LS.result=null;LS.sel=null;LS.input='';LS.order=[];if(LS.q.k==='order')LS.q.shuf=shuffle(LS.q.items.map((_,i)=>i))}
 function chronoGens(){const g=[];W.forEach((w,i)=>{if(worldOpen(i))g.push(...w.gens.filter(x=>x!=='order'))});return g}
 const RING_R=64,RING_C=2*Math.PI*RING_R;
+function startSurvie(){LS={mode:'survie',lives:3,score:0,combo:0,wrong:[],paused:false,q:null,result:null,sel:null,input:'',order:[]};LS.q=makeQ(survieGens());resetAnswer();U.screen='lesson';render()}
 function startChrono(){LS={mode:'chrono',time:90,max:90,lives:3,score:0,combo:0,wrong:[],paused:false,q:null,result:null,sel:null,input:'',order:[]};
   LS.q=makeQ(pick(chronoGens()));resetAnswer();U.screen='lesson';render();
   clearInterval(timer);timer=setInterval(()=>{if(!LS||LS.mode!=='chrono'){clearInterval(timer);return}if(LS.paused||U.modal)return;LS.time-=.1;
@@ -200,14 +208,14 @@ function diagnose(q,input){
 }
 function doCheck(){if(!LS||LS.result||!canCheck())return;const q=LS.q;let ok;
   if(q.k==='mcq')ok=LS.sel===q.ans;else if(q.k==='order')ok=LS.order.every((v,i)=>v===i);else ok=checkAnswer(q,LS.input);
-  LS.result={ok,diag:ok?'':diagnose(q,LS.input)};S.stats.answered++;
-  if(ok){S.stats.correct++;LS.combo++;S.stats.maxCombo=Math.max(S.stats.maxCombo,LS.combo);snd('ok')}else{LS.combo=0;snd('bad');buzz()}
-  if(LS.mode==='chrono'){
-    if(ok){LS.score++;LS.time=Math.min(LS.max,LS.time+2);setTimeout(()=>{if(LS&&LS.mode==='chrono'&&LS.result&&LS.result.ok)chronoNext()},700)}
+  LS.result={ok,diag:ok?'':diagnose(q,LS.input)};S.stats.answered++;logAnswer(q.g,q.w,ok);
+  if(ok){S.stats.correct++;LS.combo++;S.stats.maxCombo=Math.max(S.stats.maxCombo,LS.combo);snd('ok');if(REACT[LS.combo])toast('bath',REACT[LS.combo][0],REACT[LS.combo][1])}else{LS.combo=0;snd('bad');buzz()}
+  if(isArc()){
+    if(ok){LS.score++;if(LS.mode==='chrono')LS.time=Math.min(LS.max,LS.time+2);setTimeout(()=>{if(LS&&isArc()&&LS.result&&LS.result.ok)chronoNext()},700)}
     else{LS.lives--;LS.wrong.push(q);LS.paused=true}
   }else{
     let gain=0;
-    if(ok){LS.done++;if(!LS.cur.retry)LS.firstOk++;gain=LS.cur.retry?5:10;if(LS.combo>=3)gain+=2;LS.xp+=gain;
+    if(ok){LS.done++;if(!LS.cur.retry)LS.firstOk++;gain=LS.cur.retry?5:10;if(LS.combo>=3)gain+=2;if(LS.mode==='train'&&LS.w===dailyEvent())gain*=2;LS.xp+=gain;
       if(LS.mode==='review'){const k=S.mistakes.indexOf(q.g);if(k>=0)S.mistakes.splice(k,1);S.stats.reviewFixed++}}
     else{LS.errors++;if(!S.mistakes.includes(q.g)){S.mistakes.push(q.g);if(S.mistakes.length>30)S.mistakes.shift()}
       if(LS.mode==='boss'){LS.hearts--;LS.done++}
@@ -217,30 +225,35 @@ function doCheck(){if(!LS||LS.result||!canCheck())return;const q=LS.q;let ok;
   save();render();
   setTimeout(()=>{const f=document.querySelector('.sheet .btn');if(f)f.focus({preventScroll:true})},30)}
 function doContinue(){if(!LS||!LS.result)return;
-  if(LS.mode==='chrono')return chronoNext();
+  if(isArc())return chronoNext();
   if(LS.mode==='boss'&&LS.hearts<=0)return finishLesson();
   if(!LS.queue.length)return finishLesson();
   nextQ();render()}
-function chronoNext(){if(LS.lives<=0)return finishChrono();LS.paused=false;LS.q=makeQ(pick(chronoGens()));resetAnswer();render()}
+const isArc=()=>LS&&(LS.mode==='chrono'||LS.mode==='survie');
+function survieGens(){const open=[];W.forEach((w,i)=>{if(worldOpen(i))open.push(i)});const lv=Math.min(open.length,1+Math.floor(LS.score/4));
+  const wi=Math.random()<.55?open[lv-1]:open[ri(0,lv-1)];return pick(W[wi].gens.filter(x=>x!=='order'))}
+function chronoNext(){if(LS.lives<=0)return finishChrono();LS.paused=false;LS.q=makeQ(LS.mode==='survie'?survieGens():pick(chronoGens()));resetAnswer();render()}
 function finishLesson(){const L=LS,acc=Math.round(L.firstOk/L.initial*100);let xp=L.xp,gems=0,ttl,sub,stars=0,win=true;const ws=S.worlds[L.w];
   if(L.mode==='boss'){if(L.hearts>0){xp+=30;gems=10;ttl='Boss vaincu';const nx=L.w+1;sub=nx<W.length?`Le bassin ${pad2(nx+1)}, « ${wName(nx)} », est ouvert.`:'Tu as traversé les douze bassins. Respect.';ws.boss=true;U.openW=null}
     else{win=false;xp=Math.round(xp/2);ttl='Pas cette fois';sub='Tu y étais presque. Refais un entraînement, puis retente le boss.'}}
   else{xp+=10;gems=3;const perfect=L.errors===0;if(perfect){xp+=10;gems+=2;S.stats.perfect++}
     if(L.mode==='train'){ws.trainings++;ws.best=Math.max(ws.best,acc);stars=starsOf(acc)}
-    ttl=perfect?'Sans faute':L.mode==='review'?'Révision terminée':'Leçon terminée';
+    if(L.mode==='hunt')S.stats.huntBest=Math.max(S.stats.huntBest,6-L.errors);
+    ttl=perfect?'Sans faute':L.mode==='review'?'Révision terminée':L.mode==='hunt'?'Chasse terminée':'Leçon terminée';
     sub=L.mode==='review'?'Tes anciennes erreurs reculent.':(L.errors?`${L.errors} erreur${L.errors>1?'s':''} corrigée${L.errors>1?'s':''} en route.`:'Aucune erreur. Impressionnant.')}
   S.stats.lessons++;S.gems+=gems;addXP(xp);checkAch();
   let fact=null;if((L.mode==='boss'&&win)||U.ev.lvl||U.ev.goal||S.stats.lessons===1)fact=unlockFact();U.ev={};
   const nst=curStage();let evo=null;if(nst>S.capy.stage){S.capy.stage=nst;evo=nst}save();
-  U.res={ttl,sub,stats:[[`+${xp}`,'XP','var(--yuzu)'],[`${acc} %`,'du premier coup','var(--ink)'],[`+${gems}`,'diamants','var(--mint)']],stars,win,fact};LS=null;U.screen='result';
+  const chest=(L.mode==='boss'&&win)?openChest():'';
+  U.res={ttl,sub,chest,stats:[[`+${xp}`,'XP','var(--yuzu)'],[`${acc} %`,'du premier coup','var(--ink)'],[`+${gems}`,'diamants','var(--mint)']],stars,win,fact};LS=null;U.screen='result';
   if(evo!==null)showEvolution(evo);render();if(win){confetti();snd('lvl')}}
 function showEvolution(st){const f=unlockFact();
   U.modal={t:'Ton capybara évolue',p:`Il devient : <b style="color:var(--ink)">${STAGES[st].name}</b>.`,h:`${capyBath(capyNow({anim:true}),200,36)}${f!==null?factCard(f):''}`,b:[['Trop bien','modalClose','']]};setTimeout(()=>snd('lvl'),400)}
-function finishChrono(){clearInterval(timer);const L=LS;if(!L)return;const xp=L.score*4,best=L.score>S.stats.chronoBest;S.stats.chronoBest=Math.max(S.stats.chronoBest,L.score);
-  const gems=Math.floor(L.score/5);S.gems+=gems;if(xp)addXP(xp);checkAch();const fact=(U.ev.lvl||U.ev.goal)?unlockFact():null;U.ev={};save();
+function finishChrono(){clearInterval(timer);const L=LS;if(!L)return;const sv=L.mode==='survie',kb=sv?'survieBest':'chronoBest',xp=L.score*(sv?3:4),best=L.score>S.stats[kb];S.stats[kb]=Math.max(S.stats[kb],L.score);
+  const gems=Math.floor(L.score/(sv?6:5));S.gems+=gems;if(xp)addXP(xp);checkAch();const fact=(U.ev.lvl||U.ev.goal)?unlockFact():null;U.ev={};save();
   const extra=L.wrong.length?`<section class="fact"><div class="fact-h"><b>Tes erreurs, corrigées</b><span>${L.wrong.length}</span></div>${L.wrong.map(q=>`<details><summary>${q.p.replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<div class="big">/g,' ').replace(/<\/div>/g,'')}</summary><div class="ex">Réponse : ${ansDisplay(q)}<br>${q.ex}</div></details>`).join('')}</section>`:'';
   const tot=L.score+L.wrong.length;
-  U.res={ttl:best&&L.score?'Nouveau record':'Temps écoulé',sub:`Record : ${S.stats.chronoBest} bonne${S.stats.chronoBest>1?'s':''} réponse${S.stats.chronoBest>1?'s':''}.`,stats:[[String(L.score),'bonnes réponses','var(--mint)'],[`+${xp}`,'XP','var(--yuzu)'],[tot?`${Math.round(L.score/tot*100)} %`:'0 %','de réussite','var(--ink)']],stars:0,win:best&&L.score>0,extra,fact};
+  U.res={ttl:best&&L.score?'Nouveau record':sv?'Fin de partie':'Temps écoulé',sub:`Record : ${S.stats[kb]} bonne${S.stats[kb]>1?'s':''} réponse${S.stats[kb]>1?'s':''}.`,stats:[[String(L.score),'bonnes réponses','var(--mint)'],[`+${xp}`,'XP','var(--yuzu)'],[tot?`${Math.round(L.score/tot*100)} %`:'0 %','de réussite','var(--ink)']],stars:0,win:best&&L.score>0,extra,fact};
   LS=null;U.screen='result';render();if(U.res.win)confetti()}
 function ansDisplay(q){if(q.k==='mcq')return q.ch[q.ans];if(q.k==='order')return '<ol style="margin:4px 0;padding-left:22px">'+q.items.map(t=>`<li>${t}</li>`).join('')+'</ol>';return q.ansH}
 function splitPrompt(p){if(/<svg|<div|<br/.test(p))return null;
@@ -251,7 +264,7 @@ const prettyInput=t=>esc(t).replace(/-/g,MI).replace(/;/g,' ; ');
 
 function answerArea(q,L,R){
   if(q.k==='mcq')return `<div class="choices">${q.ch.map((c,i)=>{let cl='';if(R){if(i===q.ans&&(R.ok||L.mode!=='chrono'||true))cl='right';else if(i===L.sel)cl='wrong'}else if(i===L.sel)cl='sel';
-      return `<button class="choice ${cl}" data-a="choose" data-i="${i}" ${R?'disabled':''}><span class="k">${'ABCDE'[i]}</span><span>${c}</span></button>`}).join('')}</div>`;
+      return `<button class="choice ${cl}" data-a="choose" data-i="${i}" ${R?'disabled':''}><span class="k">${'ABCDEF'[i]}</span><span>${c}</span></button>`}).join('')}</div>`;
   if(q.k==='order'){const pool=q.shuf.filter(i=>!L.order.includes(i));
     return `<div class="slots">${L.order.length?L.order.map((i,j)=>`<button class="tile" data-a="untile" data-i="${i}" ${R?'disabled':''}><span class="n">${j+1}</span><span>${q.items[i]}</span></button>`).join(''):'<span class="muted small" style="text-align:center;padding:8px">Touche les étapes dans l’ordre</span>'}</div>
       <div class="tiles">${pool.map(i=>`<button class="tile" data-a="tile" data-i="${i}" ${R?'disabled':''}><span>${q.items[i]}</span></button>`).join('')}</div>`}
@@ -267,9 +280,9 @@ function answerArea(q,L,R){
 function promptHTML(q){const sp=splitPrompt(q.p);return sp?`${sp.lead?`<div class="lead">${sp.lead}</div>`:''}<div class="eqbox">${sp.eq}</div>`:`<div class="prompt">${q.p}</div>`}
 
 function lessonHTML(){const L=LS,q=L.q,R=L.result;
-  if(L.mode==='chrono')return chronoPlayHTML();
+  if(isArc())return chronoPlayHTML();
   let top;
-  if(L.mode==='boss')top=`<div class="boss-band"><div class="l-top"><button class="icon-btn" data-a="quit" aria-label="Abandonner le boss" style="color:#d9a99c">${ic('close')}</button><div class="pbar"><i style="width:${Math.round(L.done/L.total*100)}%"></i></div>${heartsHTML(L.hearts)}</div><h1>BOSS</h1><div class="sub">${wName(L.w)} · question ${L.n} sur ${L.total}</div></div>`;
+  if(L.mode==='boss')top=`<div class="boss-band"><div class="l-top"><button class="icon-btn" data-a="quit" aria-label="Abandonner le boss" style="color:#d9a99c">${ic('close')}</button><div class="pbar"><i style="width:${Math.round(L.done/L.total*100)}%"></i></div>${heartsHTML(L.hearts)}</div><h1>${BOSSES[L.w].e} ${BOSSES[L.w].n}</h1><div class="sub">${wName(L.w)} · question ${L.n} sur ${L.total}</div></div>`;
   else top=`<div class="l-top"><button class="icon-btn" data-a="quit" aria-label="Quitter la leçon">${ic('close')}</button><div class="pbar"><i style="width:${Math.round(L.done/L.total*100)}%"></i></div>${L.combo>=3?`<span class="combo" aria-label="Combo ${L.combo}">x${L.combo}</span>`:''}</div>`;
   const tag=L.cur&&L.cur.retry?`<div class="tag" style="color:var(--yuzu)">On réessaie avec d’autres nombres</div>`:L.mode==='boss'?'':L.mode==='review'?'<div class="tag">Révision de tes erreurs</div>':`<div class="tag">${pad2(q.w+1)} · ${wName(q.w)}</div>`;
   let foot;
@@ -278,16 +291,16 @@ function lessonHTML(){const L=LS,q=L.q,R=L.result;
   else foot=`<section class="sheet bad" aria-live="polite"><h3>${pick(BAD_MSG)}</h3><div class="ans">Bonne réponse : <b>${ansDisplay(q)}</b></div><div class="ex">${q.ex}${R.diag?`<br><span class="diag">${R.diag}</span>`:''}</div>${L.mode==='train'||L.mode==='review'?`<div class="note">${ic('refresh',18)}Ce type de question reviendra à la fin, avec d’autres nombres.</div>`:''}<button class="btn coral" data-a="cont">J'ai compris</button></section>`;
   return `<div class="screen">${top}<div class="scroll" id="sc"><div class="l-body" ${R?'style="opacity:.6"':''}>${tag}${promptHTML(q)}${answerArea(q,L,R)}</div></div>${foot}</div>`}
 
-function chronoPlayHTML(){const L=LS,q=L.q,R=L.result;
+function chronoPlayHTML(){const L=LS,q=L.q,R=L.result,sv=L.mode==='survie';
   const dash=`${(Math.max(0,L.time)/L.max*RING_C).toFixed(1)} ${RING_C.toFixed(1)}`;
   let foot;
   if(!R)foot=`<div class="l-foot"><button class="btn" data-a="check" ${canCheck()?'':'disabled'}>Vérifier</button></div>`;
-  else if(R.ok)foot=`<div class="l-foot"><button class="btn mint" disabled style="background:var(--mint);color:#0b2a1c">+1 · +2 s</button></div>`;
-  else foot=`<section class="sheet bad"><h3>Raté</h3><div class="ans">Bonne réponse : <b>${ansDisplay(q)}</b></div><div class="note">${ic('timer',18)}Le chrono est en pause. La correction complète t’attend à la fin.</div><button class="btn coral" data-a="cont">${L.lives>0?'Suivant':'Voir mon score'}</button></section>`;
-  return `<div class="screen"><div class="l-top"><button class="icon-btn" data-a="quit" aria-label="Quitter le chrono">${ic('close')}</button><div class="tag" style="flex:1">Défi chrono</div></div>
+  else if(R.ok)foot=`<div class="l-foot"><button class="btn mint" disabled style="background:var(--mint);color:#0b2a1c">${sv?'+1':'+1 · +2 s'}</button></div>`;
+  else foot=`<section class="sheet bad"><h3>Raté</h3><div class="ans">Bonne réponse : <b>${ansDisplay(q)}</b></div><div class="note">${ic('timer',18)}${sv?'La correction complète t’attend à la fin.':'Le chrono est en pause. La correction complète t’attend à la fin.'}</div><button class="btn coral" data-a="cont">${L.lives>0?'Suivant':'Voir mon score'}</button></section>`;
+  return `<div class="screen"><div class="l-top"><button class="icon-btn" data-a="quit" aria-label="Quitter le chrono">${ic('close')}</button><div class="tag" style="flex:1">${sv?'Survie':'Défi chrono'}</div></div>
   <div class="scroll" id="sc"><div class="l-body" style="padding-top:0">
-   <div class="chr"><div class="ring"><svg aria-hidden="true" width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${RING_R}" fill="none" stroke="#18433f" stroke-width="12"/><circle id="tring" cx="75" cy="75" r="${RING_R}" fill="none" stroke="#ffab2e" stroke-width="12" stroke-linecap="round" stroke-dasharray="${dash}" transform="rotate(-90 75 75)"/></svg><div class="lab"><b id="tnum">${Math.ceil(L.time)}</b><span>secondes</span></div></div>
-   <div class="chr-side"><div style="display:flex;flex-direction:column;align-items:flex-end"><b>${L.score}</b><span>bonnes réponses</span></div>${heartsHTML(Math.max(0,L.lives))}<span>Record : ${S.stats.chronoBest}</span></div></div>
+   <div class="chr">${sv?`<div class="ring"><div class="lab"><b>${Math.min(W.length,1+Math.floor(L.score/4))}</b><span>niveau</span></div></div>`:`<div class="ring"><svg aria-hidden="true" width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${RING_R}" fill="none" stroke="#18433f" stroke-width="12"/><circle id="tring" cx="75" cy="75" r="${RING_R}" fill="none" stroke="#ffab2e" stroke-width="12" stroke-linecap="round" stroke-dasharray="${dash}" transform="rotate(-90 75 75)"/></svg><div class="lab"><b id="tnum">${Math.ceil(L.time)}</b><span>secondes</span></div></div>`}
+   <div class="chr-side"><div style="display:flex;flex-direction:column;align-items:flex-end"><b>${L.score}</b><span>bonnes réponses</span></div>${heartsHTML(Math.max(0,L.lives))}<span>Record : ${S.stats[sv?'survieBest':'chronoBest']}</span></div></div>
    ${promptHTML(q)}${answerArea(q,L,R)}</div></div>${foot}</div>`}
 
 function resultHTML(){const R=U.res;
@@ -296,15 +309,16 @@ function resultHTML(){const R=U.res;
   <h1 class="res-title">${R.ttl}</h1><div class="res-sub">${R.sub}</div>
   <div style="margin:4px 0 8px">${capyBath(capyNow({anim:true}),190,34)}</div>
   <div class="res-stats">${R.stats.map(([v,l,c])=>`<div><b style="color:${c}">${v}</b><span>${l}</span></div>`).join('')}</div>
-  ${R.fact!=null?factCard(R.fact):''}${R.extra||''}
+  ${R.chest||''}${R.fact!=null?factCard(R.fact):''}${R.extra||''}
   <div style="margin-top:auto;padding-top:6px"><button class="btn" data-a="nav" data-s="map">Continuer</button></div></div></div></div>`}
 
-function chronoHTML(){const n=chronoGens().length;
-  return frame(`<div class="pad" style="gap:16px;padding-top:8px"><h2 style="font-size:28px">Défi chrono</h2>
-   <div class="chr"><div class="ring"><svg aria-hidden="true" width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${RING_R}" fill="none" stroke="#ffab2e" stroke-width="12"/></svg><div class="lab"><b>90</b><span>secondes</span></div></div>
-   <div class="chr-side"><b style="color:var(--yuzu)">${S.stats.chronoBest}</b><span>ton record</span><span>${W.filter((_,i)=>worldOpen(i)).length} bassin${W.filter((_,i)=>worldOpen(i)).length>1?'s':''} en jeu</span></div></div>
-   <div class="rules"><div>${ic('check',22,'var(--mint)')}<span>Chaque bonne réponse rapporte <b>+2 secondes</b> et 4 XP.</span></div><div>${ic('heart',22,'var(--coral)')}<span>Trois erreurs et la partie s’arrête.</span></div><div>${ic('book',22,'var(--yuzu)')}<span>Les questions viennent des bassins ouverts. Les corrections sont à la fin.</span></div></div>
-   <button class="btn" data-a="startChrono" ${n?'':'disabled'}>Lancer le chrono</button></div>`)}
+function chronoHTML(){const huntOk=S.free||worldOpen(6);
+  const card=(icn,t,d,rec,a,ok=true,lock='')=>`<section class="rules" style="gap:10px"><div style="align-items:center;gap:10px">${icn}<b style="font-size:19px">${t}</b></div><div class="muted small" style="display:block;line-height:1.45">${d}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="muted small">${ok?rec:lock}</span><button class="btn sm" data-a="${a}" ${ok?'':'disabled'}>Jouer</button></div></section>`;
+  return frame(`<div class="pad" style="gap:14px;padding-top:8px"><h2 style="font-size:28px">Jeux</h2>`+
+   card(ic('timer',24,'var(--yuzu)'),'Défi chrono','90 secondes. +2 s par bonne réponse, 3 erreurs max.',`Record : ${S.stats.chronoBest}`,'startChrono',chronoGens().length>0)+
+   card(ic('heart',24,'var(--coral)'),'Survie','Sans chrono, 3 vies. Plus tu réponds juste, plus on monte de bassin.',`Record : ${S.stats.survieBest}`,'startSurvie')+
+   card(ic('bulb',24,'var(--mint)'),'Chasse à l’erreur','La copie d’un élève contient une ligne fausse. Trouve-la. 6 copies par partie.',`Meilleur : ${S.stats.huntBest}/6`,'startHunt',huntOk,'Débloque le Circuit de la formule')+
+   `</div>`)}
 
 function capyHTML(){const st=curStage(),nx=STAGES[st+1],bc=bossCount();
   const short=['Bébé','Jeune','Adulte','Légende'];
@@ -315,7 +329,8 @@ function capyHTML(){const st=curStage(),nx=STAGES[st+1],bc=bossCount();
   const items=ACCS.filter(a=>a.slot===sl).map(a=>{const own=S.owned.includes(a.id),eq=S.capy.acc[sl]===a.id,locked=a.boss&&bc<a.boss&&!own;
     const lab=eq?`${ic('check',14)}Équipé`:own?'Équiper':locked?`${ic('lock',14)}${a.boss} boss`:a.boss?'Débloquer':`<span class="price" style="display:flex;align-items:center;gap:4px">${ic('gem',14)}${a.p}</span>`;
     const head=sl==='tete'||sl==='yeux';
-    return `<button class="item ${eq?'eq':''} ${locked?'lock':''}" data-a="acc" data-id="${a.id}" aria-pressed="${eq}"><span class="pic ${head?'':'wide'}">${capySVG({stage:st,acc:{[sl]:a.id},head})}</span><span>${a.n}</span><span class="st">${lab}</span></button>`}).join('');
+    const pic=sl==='decor'?`<span class="pic wide"><span class="swatch">${capyBath(capySVG({stage:st,acc:{},head:true}),46,12,a.id)}</span></span>`:`<span class="pic ${head?'':'wide'}">${capySVG({stage:st,acc:{[sl]:a.id},head})}</span>`;
+    return `<button class="item ${eq?'eq':''} ${locked?'lock':''}" data-a="acc" data-id="${a.id}" aria-pressed="${eq}">${pic}<span>${a.n}</span><span class="st">${lab}</span></button>`}).join('');
   return frame(`<div class="pad" style="gap:16px">
    <section class="hero">${capyBath(capyNow({anim:true}),200,38)}<div class="nm"><b>${esc(S.name)}</b><span>${sub}</span></div><div class="evo">${evo}</div><div class="bar"><i style="width:${prog}%"></i></div></section>
    <div class="sec"><h2>Garde-robe</h2><button class="textlink" data-a="nav" data-s="dex">Capydex ${S.facts.length}/${FACTS.length}</button></div>
@@ -331,16 +346,25 @@ function dexHTML(){const open=U.dex;
   return `<div class="l-top"><button class="icon-btn" data-a="nav" data-s="capy" aria-label="Retour" style="color:var(--ink)">${ic('back')}</button><h1 style="font-size:24px;flex:1">Capydex</h1><span style="font-family:var(--font-display);font-size:18px;color:var(--yuzu)">${S.facts.length} / ${FACTS.length}</span></div>
   <main class="scroll" id="sc"><div class="pad" style="gap:4px"><p class="muted" style="margin:0 6px 12px;font-size:15px;line-height:1.5">Une anecdote se débloque quand tu montes de niveau, remplis ton bain du jour ou bats un boss.</p>${rows}</div></main>${navBar()}`}
 
+function statsHTML(){const wk=weekStats(),wsp=weakSpot();const pc=wk.q?Math.round(wk.ok/wk.q*100):0;
+  let h=`<section class="rules" style="gap:10px"><b style="font-size:18px">Ta semaine</b>`;
+  if(!wk.q)h+=`<div class="muted small" style="display:block">Rien cette semaine. Le bain est froid.</div>`;
+  else h+=`<div class="muted small" style="display:block;line-height:1.5"><b style="color:var(--ink)">${wk.q}</b> questions · <b style="color:var(--ink)">${pc} %</b> de réussite · <b style="color:var(--ink)">${wk.xp}</b> XP · <b style="color:var(--ink)">${wk.days}</b> jour${wk.days>1?'s':''} actif${wk.days>1?'s':''} sur 7</div>`;
+  if(wsp)h+=`<div style="display:block;line-height:1.45"><b style="color:var(--coral)">Point faible :</b> ${wName(wsp.w)}<br><span class="muted small">${Math.round(wsp.p*100)} % de réussite sur ${wsp.tot} questions.</span></div><button class="btn sm" data-a="weakGo" data-w="${wsp.w}">S’entraîner là-dessus</button>`;
+  else if(S.gs.some(x=>x[2]>=6))h+=`<div class="muted small" style="display:block">Aucun point faible repéré : tout est au-dessus de 85 %. Reste méfiant sur les signes.</div>`;
+  return h+'</section>'}
 function profileHTML(){const acc=S.stats.answered?Math.round(S.stats.correct/S.stats.answered*100):0;const got=ACH.filter(a=>S.ach[a[0]]).length;
   const seg=(a,opts,cur)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${cur===v?'on':''}" data-a="${a}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
   return frame(`<div class="pad" style="gap:18px">
    <div class="stats"><div><b style="color:var(--yuzu)">${S.xp}</b><span>XP au total</span></div><div><b>${acc} %</b><span>réussite</span></div><div><b style="color:var(--coral)">${bossCount()}/${W.length}</b><span>boss vaincus</span></div></div>
+   ${statsHTML()}
    <section style="display:flex;flex-direction:column;gap:12px"><div class="sec"><h2>Succès</h2><span class="muted" style="font-weight:700">${got} / ${ACH.length}</span></div>
     <div class="medals">${ACH.map(([id,icn,n,d,,r],i)=>`<button class="medal ${S.ach[id]?'':'off'}" data-a="ach" data-i="${i}"><span class="c">${ic(icn,24)}</span>${n.replace('Δ',D())}</button>`).join('')}</div></section>
    <section><h2 style="font-size:20px;margin-bottom:4px">Réglages</h2>
     <div class="set"><div class="t"><b>Notation</b><span>Le symbole de ton prof</span></div>${seg('setsym',[['Δ','Δ'],['ρ','ρ']],SYM)}</div>
     <div class="set"><div class="t"><b>Sons</b><span>Bruitages courts</span></div>${seg('sound',[['1','Oui'],['0','Non']],S.sound?'1':'0')}</div>
     <div class="set"><div class="t"><b>Mode libre</b><span>Tous les bassins ouverts</span></div>${seg('free',[['1','Oui'],['0','Non']],S.free?'1':'0')}</div>
+    <div class="set"><div class="t"><b>Rappel quotidien</b><span>Ajoute-le à ton agenda</span></div><span style="display:flex;gap:8px;align-items:center"><input type="time" id="remindT" value="${S.remind||'18:00'}" style="background:var(--panel-2);color:var(--ink);border:0;border-radius:10px;padding:8px;font:inherit" aria-label="Heure du rappel"><button class="icon-btn" style="background:var(--panel-2);color:var(--ink)" data-a="remindDl" aria-label="Ajouter le rappel à l’agenda">${ic('flag',20)}</button></span></div>
     <div class="set"><div class="t"><b>Sauvegarde</b><span>Copie ton code dans une note</span></div><button class="icon-btn" style="background:var(--panel-2);color:var(--ink)" data-a="copySave" aria-label="Copier le code de sauvegarde">${ic('copy',20)}</button></div></section>
    <details><summary>Restaurer une sauvegarde</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px"><label for="restoreTxt" class="muted small">Colle ton code ici</label><textarea id="restoreTxt" placeholder="Code de sauvegarde"></textarea><button class="btn ghost" data-a="restore">Restaurer</button></div></details>
    ${storageOK?'':'<p class="small" style="color:var(--coral);margin:0">Ce navigateur bloque l’enregistrement : copie ton code avant de fermer.</p>'}
@@ -369,7 +393,7 @@ function act(a,d){
     if(k==='th'){U.tw=w;U.ti=0;U.screen='theory';render()}
     else if(k==='tr'){if(!st.theory&&!S.free){toast('book','Théorie d’abord','Lis la théorie de ce bassin, ça prend deux minutes.');break}startLesson('train',w)}
     else{if(!st.trainings&&!S.free){toast('swords','Pas encore','Fais au moins un entraînement avant le boss.');break}
-      U.modal={t:`Boss · ${wName(w)}`,p:'10 questions, 3 vies, pas de seconde chance sur une question ratée. Bats-le pour ouvrir le bassin suivant.',b:[['Plus tard','modalClose','ghost'],['Combattre','bossGo','coral']]};U.bossW=w;render()}
+      U.modal={t:`Boss · ${BOSSES[w].n}`,p:'10 questions, 3 vies, pas de seconde chance sur une question ratée. Bats-le pour ouvrir le bassin suivant.',h:bossModalH(w),b:[['Plus tard','modalClose','ghost'],['Combattre','bossGo','coral']]};U.bossW=w;render()}
     break}
   case 'bossGo':U.modal=null;startLesson('boss',U.bossW);break;
   case 'modalClose':U.modal=null;render();break;
@@ -387,9 +411,14 @@ function act(a,d){
   case 'untile':if(LS&&!LS.result){LS.order=LS.order.filter(x=>x!==+d.i);render()}break;
   case 'check':doCheck();break;
   case 'cont':doContinue();break;
-  case 'quit':U.modal={t:'Quitter ?',p:LS&&LS.mode==='chrono'?'Ta partie de chrono sera perdue.':'Tu perds la progression de cette leçon, XP compris.',b:[['Continuer','modalClose','ghost'],['Quitter','quitYes','coral']]};render();break;
+  case 'quit':U.modal={t:'Quitter ?',p:LS&&isArc()?'Ta partie sera perdue.':'Tu perds la progression de cette leçon, XP compris.',b:[['Continuer','modalClose','ghost'],['Quitter','quitYes','coral']]};render();break;
   case 'quitYes':clearInterval(timer);LS=null;U.modal=null;U.screen='map';render();break;
   case 'startChrono':startChrono();break;
+  case 'startSurvie':startSurvie();break;
+  case 'startHunt':startLesson('hunt',6);break;
+  case 'weakGo':startLesson('train',+d.w);break;
+  case 'remindDl':downloadReminder();toast('flag','Rappel prêt','Ouvre le fichier téléchargé pour l’ajouter à ton agenda.');break;
+  case 'resume':{const w=curW(),st=S.worlds[w];if(!st.theory&&!S.free)act('node',{w,k:'th'});else if(st.trainings<1&&!S.free)startLesson('train',w);else if(!st.boss&&st.trainings>=2)act('node',{w,k:'boss'});else startLesson('train',w);break}
   case 'slot':U.slot=d.v;render();break;
   case 'acc':accAct(d.id);break;
   case 'freeze':if(S.gems<25){toast('gem','Pas assez de diamants','Il t’en faut 25.');break}if(S.streak.freezes>=2)break;S.gems-=25;S.streak.freezes++;toast('shield','Bouclier acheté',`Tu en as ${S.streak.freezes}/2.`);save();render();break;
@@ -410,15 +439,19 @@ function accAct(id){const a=ACCS.find(x=>x.id===id);if(!a)return;
   S.capy.acc[a.slot]=id;save();render()}
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;if(t.getAttribute('aria-disabled')==='true'&&t.dataset.a!=='node')return;act(t.dataset.a,t.dataset)});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='remindT'&&e.target.value){S.remind=e.target.value;save()}});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='welcomeForm'){const n=$('#nm').value.trim();S.name=n||'Capybara';const f=unlockFact();save();U.screen='map';
   U.modal={t:`Bienvenue, ${esc(S.name)}`,p:'Voici ton compagnon. Il grandira chaque fois que tu battras des boss. Et ce fruit sur sa tête ? Il y a une histoire.',h:`${capyBath(capyNow({anim:true}),190,34)}${factCard(f)}`,b:[['C’est parti','welcomeGo','']]};render()}});
 document.addEventListener('keydown',e=>{if(U.modal||!LS||U.screen!=='lesson')return;if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;const q=LS.q,k=e.key;
-  if(k==='Enter'){e.preventDefault();LS.result?(LS.mode==='chrono'&&LS.result.ok?null:doContinue()):doCheck();return}
+  if(k==='Enter'){e.preventDefault();LS.result?(isArc()&&LS.result.ok?null:doContinue()):doCheck();return}
   if(LS.result)return;
   if(q.k==='mcq'&&/^[1-9]$/.test(k)&&+k<=q.ch.length){LS.sel=+k-1;render();return}
   if(q.k==='num'||q.k==='set'){if(/^[0-9]$/.test(k))keyIn(k);else if(k==='-')keyIn('-');else if(k==='/')keyIn('/');else if(k===','||k==='.')keyIn(',');else if(k===';'&&q.k==='set')keyIn(';');else if(k==='Backspace'){e.preventDefault();keyIn('⌫')}}});
 
-function start(data){if(!storageOK&&data&&data.S)S=merge(fresh(),data.S);U.screen=S.name?'map':'welcome';checkStreakOnLoad();render()}
+function start(data){if(!storageOK&&data&&data.S)S=merge(fresh(),data.S);U.screen=S.name?'map':'welcome';checkStreakOnLoad();
+  try{if(S.name&&dayNum(today())-dayNum(S.recapAt||today())>=7){const wk=weekStats(),wsp=weakSpot();S.recapAt=today();save();
+    if(wk.q)U.modal={t:'Ta semaine',p:`${wk.q} questions, ${Math.round(wk.ok/wk.q*100)} % de réussite, ${wk.xp} XP, ${wk.days} jour${wk.days>1?'s':''} actif${wk.days>1?'s':''}.${wsp?` Point faible : ${wName(wsp.w)}.`:' Pas de point faible repéré.'}`,b:[['OK','modalClose','']]}}}catch(e){}
+  render()}
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>({S}))}catch(e){}
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
 </script>

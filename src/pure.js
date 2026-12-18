@@ -478,6 +478,32 @@ G.dg3=()=>{const cubes=[-27,-8,-1,1,8,27];const t1=pick(cubes);let t2;do{t2=pick
     `1. On pose ${M(`t = ${X}<sup>3</sup>`)} : ${M(`${X}<sup>6</sup> = t<sup>2</sup>`)}.<br>2. ${EQ(polyE([[1,2],[b,1],[c,0]],'t'))}<br>3. ${st.html}<br>4. ${M(`${X}<sup>3</sup> = ${s(t1)}`)} → ${M(`${X} = ${s(cb(t1))}`)} et ${M(`${X}<sup>3</sup> = ${s(t2)}`)} → ${M(`${X} = ${s(cb(t2))}`)}<br>${setH(roots)}<br><b>Attention :</b> ici t peut être négatif, car on sait calculer une racine cubique d'un nombre négatif (contrairement à la racine carrée).`,
     {ver:x=>x**6+b*x**3+c})};
 
+/* Chasse à l'erreur : la copie d'un élève contient une seule ligne fausse */
+G.hunt=()=>{let E;do{E=genPos()}while(!E.b||!E.c);const {a,b,c}=E,d=b*b-4*a*c,r=isqrt(d),x1=frQ(-b+r,2*a),x2=frQ(-b-r,2*a);
+  const t=ri(0,5),sgn=n=>n<0?`(${n})`:String(n);
+  const L=[
+    `a = ${s(a)}, b = ${s(b)}, c = ${s(c)}`,
+    M(`${D()} = ${pr(b)}<sup>2</sup> ${MI} 4 · ${pr(a)} · ${pr(c)}`),
+    M(`${D()} = ${d}`),
+    M(`${sub1} = ${frE(`${s(-b)} + ${r}`,2*a)} = ${fq(-b+r,2*a)}`),
+    M(`${sub2} = ${frE(`${s(-b)} ${MI} ${r}`,2*a)} = ${fq(-b-r,2*a)}`),
+    setH([x1,x2])];
+  const why=[
+    `Ligne 1 : le signe fait partie du coefficient. Ici <b>b = ${s(b)}</b>, pas ${s(-b)}.`,
+    `Ligne 2 : la formule est ${M(`${D()} = b<sup>2</sup> ${MI} 4ac`)}, avec un <b>moins</b> devant 4ac, pas un plus.`,
+    `Ligne 3 : l'addition est fausse. ${M(`${pr(b)}<sup>2</sup> ${MI} 4 · ${pr(a)} · ${pr(c)} = ${d}`)}.`,
+    `Ligne 4 : la formule commence par <b>${MI}b</b> : ${M(`${sub1} = ${frE(`${MI}b + √${D()}`,'2a')}`)}. Ici ${MI}b = ${s(-b)}.`,
+    `Ligne 5 : on divise par <b>2a</b> = ${2*a}, pas par a. Le dénominateur de la formule est 2a.`,
+    `Ligne 6 : il y a <b>deux</b> solutions (${D()} &gt; 0), pas une seule.`];
+  if(t===0)L[0]=`a = ${s(a)}, b = ${s(-b)}, c = ${s(c)}`;
+  if(t===1)L[1]=M(`${D()} = ${pr(b)}<sup>2</sup> + 4 · ${pr(a)} · ${pr(c)}`);
+  if(t===2){let w=d+pick([-6,-4,-2,2,4,6,8]);if(w===d)w=d+2;L[2]=M(`${D()} = ${w}`)}
+  if(t===3)L[3]=M(`${sub1} = ${frE(`${s(b)} + ${r}`,2*a)} = ${fq(b+r,2*a)}`);
+  if(t===4)L[4]=M(`${sub2} = ${frE(`${s(-b)} ${MI} ${r}`,a)} = ${fq(-b-r,a)}`);
+  if(t===5)L[5]=setH([x1]);
+  const lines=L.map((l,i)=>`<b>${i+1}.</b> ${l}`);
+  return {k:'mcq',p:`Un élève a résolu ${EQ(P(a,b,c))}. <b>Une seule ligne</b> de sa copie est fausse. Laquelle ?`,ch:lines,ans:t,fixed:true,
+    ex:`${why[t]}<br><br>La bonne résolution :<br>${chips(a,b,c)}<br>${deltaLines(a,b,c)}<br>${M(`${sub1} = ${fq(-b+r,2*a)}`)} et ${M(`${sub2} = ${fq(-b-r,2*a)}`)} → ${setH([x1,x2])}`}};
 const W=[
   {id:'camp',name:'Camp de base',sub:'Les rappels indispensables',icon:'⛺',color:'#6cc24a',gens:['sq','dev','fact','mev','tf1']},
   {id:'foret',name:'Forêt des coefficients',sub:'Reconnaître a, b et c',icon:'🌲',color:'#38c48b',gens:['abc','abcMix','is2','form']},
@@ -485,7 +511,7 @@ const W=[
   {id:'pont',name:'Pont du produit nul',sub:'La règle A · B = 0',icon:'🌉',color:'#d79a5c',gens:['pn1','pn2','pn3','pntf']},
   {id:'carres',name:'Source des carrés parfaits',sub:'Compléter le carré',icon:'♨️',color:'#f2b84b',gens:['cp1','cp2','cp3','cp4','cp4','cp5','cp5']},
   {id:'mine',name:'Mine du Δ',sub:'Le détecteur de solutions',icon:'💎',color:'#4fd8e0',gens:['dcalc','dnum','dnum2','derr']},
-  {id:'circuit',name:'Circuit de la formule',sub:'Résoudre n’importe quelle équation',icon:'🏁',color:'#ff7a45',gens:['solve','solve','solve0','solveNeg','order','formula','x1']},
+  {id:'circuit',name:'Circuit de la formule',sub:'Résoudre n’importe quelle équation',icon:'🏁',color:'#ff7a45',gens:['solve','solve','solve0','solveNeg','order','formula','x1','hunt']},
   {id:'vallee',name:'Vallée des paraboles',sub:'Voir les solutions sur un graphique',icon:'⛰️',color:'#7aa8ff',gens:['gcount','groots','gtf','gopen']},
   {id:'racines',name:'Atelier des racines',sub:'Somme, produit et factorisation',icon:'🛠️',color:'#e07bb0',gens:['sp1','sp2','sp3','sp4','sp5','spm','fa1','fa1','fa2','fa3']},
   {id:'fractions',name:'Marais des fractions',sub:'Conditions d’existence',icon:'🐸',color:'#7bd88f',gens:['fr1','fr2','fr3','fr3','fr4','fr5','fr6','fr7']},

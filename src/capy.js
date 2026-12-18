@@ -16,9 +16,26 @@ const ACCS=[
   {id:'echarpe',slot:'cou',n:'Écharpe',d:'Bien au chaud après le bain',p:20},
   {id:'medaille',slot:'cou',n:'Médaille d’or',d:'Pour les champions du chrono',p:35},
   {id:'cape',slot:'dos',n:'Cape de héros',d:'Flotte au vent',p:50},
-  {id:'ailes',slot:'dos',n:'Ailes de dragon',d:'Débloquées par 6 boss vaincus',p:0,boss:6}
+  {id:'ailes',slot:'dos',n:'Ailes de dragon',d:'Débloquées par 6 boss vaincus',p:0,boss:6},
+  {id:'ninja',slot:'tete',n:'Bandeau ninja',d:'Pour les missions discrètes',p:25},
+  {id:'fleur',slot:'tete',n:'Fleur d’hibiscus',d:'Un parfum de vacances',p:25},
+  {id:'toque',slot:'tete',n:'Toque de chef',d:'Il cuisine les équations',p:35},
+  {id:'lauriers',slot:'tete',n:'Couronne de lauriers',d:'Débloquée par 3 boss vaincus',p:0,boss:3},
+  {id:'plume',slot:'tete',n:'Plume de harpie',d:'Trophée de 5 boss vaincus',p:0,boss:5},
+  {id:'monocle',slot:'yeux',n:'Monocle',d:'Pour lire les petites lignes',p:25},
+  {id:'masque',slot:'yeux',n:'Masque de plongée',d:'Pour les bains profonds',p:30},
+  {id:'visiere',slot:'yeux',n:'Visière futuriste',d:'Vision 2077',p:40},
+  {id:'noeud',slot:'cou',n:'Nœud papillon',d:'Tenue de soirée',p:20},
+  {id:'coquillages',slot:'cou',n:'Collier de coquillages',d:'Souvenir de plage',p:25},
+  {id:'sac',slot:'dos',n:'Sac à dos',d:'Les affaires de la journée',p:35},
+  {id:'bulle',slot:'dos',n:'Bulle de bain',d:'Il flotte, il savoure',p:45},
+  {id:'sakura',slot:'decor',n:'Bain de sakura',d:'Eau rose et pétales',p:40},
+  {id:'nuit',slot:'decor',n:'Bain de nuit',d:'Eau indigo, ambiance calme',p:40},
+  {id:'jungle',slot:'decor',n:'Mare de la jungle',d:'Eau verte et fraîche',p:40},
+  {id:'lave',slot:'decor',n:'Source de lave',d:'Eau orange, il aime la chaleur',p:60},
+  {id:'neon',slot:'decor',n:'Bain néon',d:'Cyan électrique',p:60}
 ];
-const SLOTS={tete:'Tête',yeux:'Yeux',cou:'Cou',dos:'Dos'};
+const SLOTS={tete:'Tête',yeux:'Yeux',cou:'Cou',dos:'Dos',decor:'Bain'};
 let capyUid=0;
 function accSVG(id,u){
   switch(id){
@@ -31,10 +48,22 @@ function accSVG(id,u){
   case 'lunettes':return `<g><path d="M4,-30 L18,-22" stroke="#111" stroke-width="2.5"/><rect x="17" y="-28" width="27" height="14" rx="6" fill="#111"/><path d="M22,-25 L30,-25" stroke="#fff" stroke-width="2" opacity=".5" stroke-linecap="round"/><path d="M44,-22 L54,-22" stroke="#111" stroke-width="3"/></g>`;
   case 'echarpe':return `<g transform="translate(-4 6)"><path d="M-19,2 C-8,12 8,14 16,8 L18,22 C6,30 -12,26 -22,16 Z" fill="#e8453c"/><path d="M-12,8 L-10,22 M0,12 L2,26 M10,11 L11,24" stroke="#ffd2cc" stroke-width="2.5"/><path d="M-6,20 L-14,48 L-2,49 L4,22 Z" fill="#d23a32"/></g>`;
   case 'medaille':return `<g transform="translate(-4 4)"><path d="M-14,4 L4,30 M18,8 L6,30" stroke="#3f7bff" stroke-width="5"/><circle cx="5" cy="36" r="9" fill="url(#gd${u})" stroke="#9c6b12" stroke-width="1.5"/><text x="5" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#7a4e0a" font-family="sans-serif">1</text></g>`;
+  case 'ninja':return `<g transform="translate(0 10)"><path d="M-14,-30 C8,-44 40,-44 60,-30" stroke="#d63a35" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M-12,-31 C-24,-30 -30,-24 -34,-14 M-12,-31 C-24,-38 -32,-36 -38,-42" stroke="#d63a35" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="-18" y="-37" width="9" height="12" rx="2" fill="#a52620"/></g>`;
+  case 'fleur':return `<g transform="translate(10 -44)"><g fill="#ff6fa5"><circle cx="0" cy="-8" r="7"/><circle cx="8" cy="-3" r="7"/><circle cx="5" cy="7" r="7"/><circle cx="-5" cy="7" r="7"/><circle cx="-8" cy="-3" r="7"/></g><circle cx="0" cy="0" r="4" fill="#ffd257"/><path d="M0,0 L8,-12" stroke="#c0275f" stroke-width="2"/></g>`;
+  case 'toque':return `<g><path d="M2,-36 L44,-36 L42,-50 L4,-50 Z" fill="#f5f5f5" stroke="#cfcfcf" stroke-width="1.5"/><circle cx="8" cy="-56" r="11" fill="#fff" stroke="#cfcfcf" stroke-width="1.5"/><circle cx="23" cy="-62" r="13" fill="#fff" stroke="#cfcfcf" stroke-width="1.5"/><circle cx="38" cy="-56" r="11" fill="#fff" stroke="#cfcfcf" stroke-width="1.5"/><rect x="2" y="-52" width="42" height="16" fill="#fff"/><path d="M2,-42 L44,-42" stroke="#e5e5e5" stroke-width="2"/></g>`;
+  case 'lauriers':return `<g fill="#59b04a" stroke="#2f7a28" stroke-width="1"><ellipse cx="-6" cy="-32" rx="4" ry="9" transform="rotate(-50 -6 -32)"/><ellipse cx="0" cy="-42" rx="4" ry="9" transform="rotate(-25 0 -42)"/><ellipse cx="10" cy="-49" rx="4" ry="9" transform="rotate(-5 10 -49)"/><ellipse cx="24" cy="-51" rx="4" ry="9" transform="rotate(10 24 -51)"/><ellipse cx="37" cy="-48" rx="4" ry="9" transform="rotate(30 37 -48)"/><ellipse cx="47" cy="-40" rx="4" ry="9" transform="rotate(50 47 -40)"/></g>`;
+  case 'plume':return `<g><path d="M14,-38 C0,-60 8,-84 30,-96 C32,-70 30,-52 20,-38 Z" fill="#3b3f4a" stroke="#1e2028" stroke-width="1.5"/><path d="M16,-40 C18,-62 24,-80 30,-94" stroke="#f0f0f0" stroke-width="2" fill="none"/><rect x="8" y="-42" width="22" height="7" rx="3" fill="#c8924a"/></g>`;
+  case 'monocle':return `<g><circle cx="31" cy="-21" r="10" fill="#bfe8ff" fill-opacity=".25" stroke="#d9a62b" stroke-width="3"/><path d="M26,-14 C20,0 28,12 34,20" stroke="#d9a62b" stroke-width="1.5" fill="none"/></g>`;
+  case 'masque':return `<g><path d="M-14,-24 L14,-22 M60,-22 L76,-26" stroke="#1b2a40" stroke-width="5" stroke-linecap="round"/><rect x="12" y="-32" width="46" height="22" rx="9" fill="#2a8fd0" fill-opacity=".55" stroke="#12304d" stroke-width="3.5"/><path d="M20,-28 L30,-28" stroke="#fff" stroke-width="2.5" opacity=".6" stroke-linecap="round"/></g>`;
+  case 'visiere':return `<g><path d="M4,-30 L16,-24" stroke="#222" stroke-width="3"/><path d="M14,-31 H62 Q68,-31 66,-24 L62,-14 H18 Q12,-14 12,-22 Z" fill="#0fd9e8" fill-opacity=".75" stroke="#0a6f78" stroke-width="2.5"/><path d="M20,-26 H44" stroke="#fff" stroke-width="2" opacity=".8" stroke-linecap="round"/></g>`;
+  case 'noeud':return `<g transform="translate(-6 8)"><path d="M6,12 L-12,2 L-12,22 Z M6,12 L24,2 L24,22 Z" fill="#e8453c" stroke="#9c231c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="6" cy="12" r="4.5" fill="#b8312a"/></g>`;
+  case 'coquillages':return `<g transform="translate(-4 6)"><path d="M-18,2 C-8,16 10,16 18,6" stroke="#d9c7a6" stroke-width="2" fill="none"/><circle cx="-14" cy="6" r="4" fill="#fff4e0" stroke="#e0a09a" stroke-width="1.2"/><circle cx="-6" cy="12" r="4.5" fill="#ffd1cf" stroke="#e0a09a" stroke-width="1.2"/><circle cx="4" cy="14" r="5" fill="#fff4e0" stroke="#e0a09a" stroke-width="1.2"/><circle cx="13" cy="10" r="4.5" fill="#ffd1cf" stroke="#e0a09a" stroke-width="1.2"/></g>`;
   default:return '';
   }
 }
 function backSVG(id){
+  if(id==='sac')return `<g><rect x="54" y="52" width="52" height="60" rx="13" fill="#e08a2c" stroke="#8a4f12" stroke-width="2.5"/><rect x="62" y="82" width="36" height="24" rx="7" fill="#c87020" stroke="#8a4f12" stroke-width="2"/><path d="M62,54 C64,40 96,40 98,54" fill="none" stroke="#8a4f12" stroke-width="4"/><path d="M106,60 C122,70 128,84 120,104" stroke="#8a4f12" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+  if(id==='bulle')return `<g><ellipse cx="100" cy="82" rx="96" ry="76" fill="#bfe8ff" fill-opacity=".18" stroke="#bfe8ff" stroke-width="3" stroke-opacity=".6"/><path d="M38,40 C46,28 60,22 74,20" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/></g>`;
   if(id==='cape')return `<path d="M146,56 C120,42 70,42 40,60 C26,72 22,98 28,124 C46,108 80,100 112,96 C132,90 148,76 146,56 Z" fill="#7b3fe0"/><path d="M146,56 C120,42 70,42 40,60 C34,66 30,74 28,84 C52,70 100,64 146,64 Z" fill="#9a63ff" opacity=".6"/><circle cx="145" cy="60" r="5" fill="#ffc845"/>`;
   if(id==='ailes')return `<g><path d="M96,62 C88,22 60,0 26,2 C40,14 42,26 36,34 C50,32 56,40 54,50 C64,46 74,52 72,62 Z" fill="#e2552a" stroke="#8a2a10" stroke-width="2" stroke-linejoin="round"/><path d="M92,58 L44,16 M84,60 L46,40 M78,62 L58,52" stroke="#8a2a10" stroke-width="1.5" opacity=".7"/></g>`;
   return '';
@@ -52,10 +81,10 @@ function capySVG(opt={}){
   const dark=f2,leg=`#6b4529`;
   const body=`<g transform="${T}">
     <rect x="46" y="110" width="20" height="36" rx="9" fill="${leg}"/><rect x="138" y="112" width="16" height="33" rx="8" fill="${leg}"/>
-    ${acc.dos==='ailes'?backSVG('ailes'):''}
+    ${acc.dos==='ailes'?backSVG('ailes'):''}${acc.dos==='bulle'?backSVG('bulle'):''}
     <path d="M28,98 C26,66 58,48 104,48 C140,48 164,58 170,84 C174,108 158,130 120,134 C80,138 34,130 28,98 Z" fill="url(#fu${u})" ${st.gold?'stroke="#ffe680" stroke-width="1.6" stroke-opacity=".7"':''}/>
     <path d="M60,62 q6,-4 12,0 M86,56 q6,-4 12,0 M112,58 q6,-4 12,0 M74,76 q6,-4 12,0 M100,72 q6,-4 12,0 M48,82 q6,-4 12,0" stroke="${dark}" stroke-width="2" fill="none" opacity=".35" stroke-linecap="round"/>
-    ${acc.dos==='cape'?backSVG('cape'):''}
+    ${acc.dos==='cape'?backSVG('cape'):''}${acc.dos==='sac'?backSVG('sac'):''}
     <rect x="62" y="116" width="22" height="32" rx="10" fill="${dark}"/><rect x="148" y="116" width="19" height="30" rx="9" fill="${dark}"/>
     <path d="M64,146 h18 M150,144 h15" stroke="#3d2614" stroke-width="3" stroke-linecap="round"/>
   </g>`;
@@ -98,7 +127,7 @@ const FACTS=[
  ['Il mâche dans l’autre sens','Sa mâchoire ne bouge pas de gauche à droite comme la nôtre : il mâche <b>d’avant en arrière</b> pour broyer l’herbe.'],
  ['Un « poisson » à poils ?','D’après une histoire célèbre au Venezuela, des religieux auraient obtenu du Vatican, il y a quelques siècles, que le capybara soit considéré comme un <b>poisson</b>, pour pouvoir le manger pendant le Carême où la viande est interdite. Les récits ne s’accordent pas sur la date, mais la légende est restée.']
 ];
-const stageFor=b=>b>=8?3:b>=5?2:b>=2?1:0;
+const stageFor=b=>{let r=0;STAGES.forEach(s=>{if(b>=s.boss)r=s.id});return r};
 const curStage=()=>stageFor(bossCount());
 const capyNow=(o={})=>capySVG(Object.assign({stage:curStage(),acc:S.capy.acc},o));
 function unlockFact(){if(S.facts.length>=FACTS.length)return null;const i=S.facts.length;S.facts.push(i);save();return i}
