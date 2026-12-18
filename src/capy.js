@@ -1,9 +1,9 @@
 /* ===================== CAPYBARA ===================== */
 const STAGES=[
   {id:0,name:'Bébé capybara',boss:0,k:.66,hs:.9,fur:['#c79a6b','#9c7048'],eye:5.2},
-  {id:1,name:'Jeune capybara',boss:2,k:.84,hs:.95,fur:['#b98a5c','#8e6440'],eye:4.8},
-  {id:2,name:'Capybara adulte',boss:5,k:1,hs:1,fur:['#ac7c50','#7f5634'],eye:4.5},
-  {id:3,name:'Capybara légendaire',boss:8,k:1,hs:1,fur:['#c49250','#8a5a2a'],eye:4.5,gold:true}
+  {id:1,name:'Jeune capybara',boss:3,k:.84,hs:.95,fur:['#b98a5c','#8e6440'],eye:4.8},
+  {id:2,name:'Capybara adulte',boss:7,k:1,hs:1,fur:['#ac7c50','#7f5634'],eye:4.5},
+  {id:3,name:'Capybara légendaire',boss:12,k:1,hs:1,fur:['#c49250','#8a5a2a'],eye:4.5,gold:true}
 ];
 const ACCS=[
   {id:'yuzu',slot:'tete',n:'Yuzu',d:'Le classique des bains japonais',p:0},
@@ -11,12 +11,12 @@ const ACCS=[
   {id:'pilote',slot:'tete',n:'Casque de pilote',d:'Pour les virages à 35 km/h',p:40},
   {id:'mineur',slot:'tete',n:'Casque de mineur',d:'Avec lampe frontale',p:30},
   {id:'explo',slot:'tete',n:'Chapeau d’explorateur',d:'Pour fouiller les ruines',p:30},
-  {id:'couronne',slot:'tete',n:'Couronne',d:'Réservée aux légendes',p:0,boss:8},
+  {id:'couronne',slot:'tete',n:'Couronne',d:'Réservée aux légendes',p:0,boss:12},
   {id:'lunettes',slot:'yeux',n:'Lunettes de soleil',d:'Le style avant tout',p:20},
   {id:'echarpe',slot:'cou',n:'Écharpe',d:'Bien au chaud après le bain',p:20},
   {id:'medaille',slot:'cou',n:'Médaille d’or',d:'Pour les champions du chrono',p:35},
   {id:'cape',slot:'dos',n:'Cape de héros',d:'Flotte au vent',p:50},
-  {id:'ailes',slot:'dos',n:'Ailes de dragon',d:'Débloquées par 4 boss vaincus',p:0,boss:4}
+  {id:'ailes',slot:'dos',n:'Ailes de dragon',d:'Débloquées par 6 boss vaincus',p:0,boss:6}
 ];
 const SLOTS={tete:'Tête',yeux:'Yeux',cou:'Cou',dos:'Dos'};
 let capyUid=0;

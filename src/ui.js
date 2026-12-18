@@ -48,7 +48,7 @@ function fresh(){return {v:2,name:'',xp:0,gems:20,owned:['yuzu'],sym:'Δ',sound:
   capy:{acc:{tete:'yuzu',yeux:null,cou:null,dos:null},stage:0},facts:[],
   stats:{answered:0,correct:0,lessons:0,perfect:0,maxCombo:0,chronoBest:0,reviewFixed:0}}}
 function merge(base,obj){if(!obj||typeof obj!=='object')return base;for(const k in base){if(!(k in obj))continue;if(base[k]&&typeof base[k]==='object'&&!Array.isArray(base[k]))base[k]=merge(base[k],obj[k]);else base[k]=obj[k]}
-  if(Array.isArray(obj.worlds))base.worlds=W.map((_,i)=>Object.assign({theory:false,trainings:0,best:0,boss:false},obj.worlds[i]||{}));return base}
+  if(Array.isArray(obj.worlds)){const old=['camp','foret','grottes','pont','mine','circuit','vallee','labo'];base.worlds=W.map((w,i)=>{const o=obj.worlds.length===W.length?obj.worlds[i]:obj.worlds[old.indexOf(w.id)];return Object.assign({theory:false,trainings:0,best:0,boss:false},o||{})})}return base}
 let storageOK=true;
 function load(){try{localStorage.removeItem('quadraquest.v1');const raw=localStorage.getItem(KEY);if(raw)return merge(fresh(),JSON.parse(raw))}catch(e){storageOK=false}return fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOK=false}}
@@ -68,8 +68,8 @@ const ACH=[
   ['streak3','flame','En feu','Série de 3 jours',()=>S.streak.best>=3,10],
   ['streak7','flame','Semaine de feu','Série de 7 jours',()=>S.streak.best>=7,25],
   ['w3','map','Explorateur','Bats 3 boss',()=>bossCount()>=3,15],
-  ['delta','gem','Mineur de Δ','Bats le boss de la Mine du Δ',()=>S.worlds[4].boss,20],
-  ['all','crown','Légende','Bats les 8 boss',()=>bossCount()>=8,50],
+  ['delta','gem','Mineur de Δ','Bats le boss de la Mine du Δ',()=>S.worlds[5].boss,20],
+  ['all','crown','Légende',`Bats les ${W.length} boss`,()=>bossCount()>=W.length,50],
   ['xp500','star','500 XP','Gagne 500 XP au total',()=>S.xp>=500,10],
   ['xp2000','star','2000 XP','Gagne 2000 XP au total',()=>S.xp>=2000,30],
   ['chrono10','timer','Pilote','10 bonnes réponses au chrono',()=>S.stats.chronoBest>=10,15],
@@ -191,7 +191,7 @@ function diagnose(q,input){
   if(q.k==='set'){const t=uniqVals(q.ans);
     if(input.trim()==='∅')return t.length?`Il y a bien des solutions : regarde le signe de ${D()}.`:'';
     const v=input.split(';').map(x=>parseNum(x.trim())).filter(x=>!isNaN(x));const u=uniqVals(v);
-    if(!t.length&&u.length)return `Ici ${D()} est négatif : il n’y a aucune solution, la réponse était ∅.`;
+    if(!t.length&&u.length)return q.negMsg||`Ici ${D()} est négatif : il n’y a aucune solution, la réponse était ∅.`;
     if(u.length&&u.length<t.length&&u.every(a=>t.some(b=>near(a,b))))return 'Il manque une solution : regarde s’il y en a une deuxième.';
     if(u.length===t.length&&u.every(a=>t.some(b=>near(Math.abs(a),Math.abs(b)))))return 'Les nombres sont bons, mais attention aux signes.';
   }
@@ -223,7 +223,7 @@ function doContinue(){if(!LS||!LS.result)return;
   nextQ();render()}
 function chronoNext(){if(LS.lives<=0)return finishChrono();LS.paused=false;LS.q=makeQ(pick(chronoGens()));resetAnswer();render()}
 function finishLesson(){const L=LS,acc=Math.round(L.firstOk/L.initial*100);let xp=L.xp,gems=0,ttl,sub,stars=0,win=true;const ws=S.worlds[L.w];
-  if(L.mode==='boss'){if(L.hearts>0){xp+=30;gems=10;ttl='Boss vaincu';const nx=L.w+1;sub=nx<W.length?`Le bassin ${pad2(nx+1)}, « ${wName(nx)} », est ouvert.`:'Tu as traversé les huit bassins. Respect.';ws.boss=true;U.openW=null}
+  if(L.mode==='boss'){if(L.hearts>0){xp+=30;gems=10;ttl='Boss vaincu';const nx=L.w+1;sub=nx<W.length?`Le bassin ${pad2(nx+1)}, « ${wName(nx)} », est ouvert.`:'Tu as traversé les douze bassins. Respect.';ws.boss=true;U.openW=null}
     else{win=false;xp=Math.round(xp/2);ttl='Pas cette fois';sub='Tu y étais presque. Refais un entraînement, puis retente le boss.'}}
   else{xp+=10;gems=3;const perfect=L.errors===0;if(perfect){xp+=10;gems+=2;S.stats.perfect++}
     if(L.mode==='train'){ws.trainings++;ws.best=Math.max(ws.best,acc);stars=starsOf(acc)}
@@ -334,7 +334,7 @@ function dexHTML(){const open=U.dex;
 function profileHTML(){const acc=S.stats.answered?Math.round(S.stats.correct/S.stats.answered*100):0;const got=ACH.filter(a=>S.ach[a[0]]).length;
   const seg=(a,opts,cur)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${cur===v?'on':''}" data-a="${a}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
   return frame(`<div class="pad" style="gap:18px">
-   <div class="stats"><div><b style="color:var(--yuzu)">${S.xp}</b><span>XP au total</span></div><div><b>${acc} %</b><span>réussite</span></div><div><b style="color:var(--coral)">${bossCount()}/8</b><span>boss vaincus</span></div></div>
+   <div class="stats"><div><b style="color:var(--yuzu)">${S.xp}</b><span>XP au total</span></div><div><b>${acc} %</b><span>réussite</span></div><div><b style="color:var(--coral)">${bossCount()}/${W.length}</b><span>boss vaincus</span></div></div>
    <section style="display:flex;flex-direction:column;gap:12px"><div class="sec"><h2>Succès</h2><span class="muted" style="font-weight:700">${got} / ${ACH.length}</span></div>
     <div class="medals">${ACH.map(([id,icn,n,d,,r],i)=>`<button class="medal ${S.ach[id]?'':'off'}" data-a="ach" data-i="${i}"><span class="c">${ic(icn,24)}</span>${n.replace('Δ',D())}</button>`).join('')}</div></section>
    <section><h2 style="font-size:20px;margin-bottom:4px">Réglages</h2>
@@ -348,7 +348,7 @@ function profileHTML(){const acc=S.stats.answered?Math.round(S.stats.correct/S.s
    <button class="btn ghost" data-a="reset" style="color:var(--coral)">Tout recommencer à zéro</button></div>`)}
 
 function welcomeHTML(){return `<form class="welcome" id="welcomeForm"><div><div class="logo">QUADRA<span>QUEST</span></div></div>
-  <p style="margin:0;font-size:19px;line-height:1.45;max-width:30ch">Huit bassins à traverser. Un capybara qui grandit avec toi. Et les équations du second degré, enfin claires.</p>
+  <p style="margin:0;font-size:19px;line-height:1.45;max-width:30ch">Douze bassins à traverser. Un capybara qui grandit avec toi. Et les équations du second degré, enfin claires.</p>
   <div style="margin:6px 0 10px">${capyBath(capySVG({stage:0,acc:{tete:'yuzu'},anim:true}),220,38)}</div>
   <div style="display:flex;flex-direction:column;gap:8px;margin-top:auto"><label for="nm" style="font-weight:700;font-size:15px">Ton pseudo</label><input type="text" id="nm" maxlength="18" autocomplete="off" value="Capybara"></div>
   <button class="btn" type="submit">Entrer dans le bain</button><p class="muted small" style="margin:-8px 0 0;text-align:center">Ta progression reste sur ce téléphone.</p></form>`}

@@ -47,5 +47,6 @@ Après `build.js`, ajouter et pousser `index.html` avec les sources : GitHub Pag
 
 ## À faire
 
-- Adapter la notation, la méthode et la présentation des solutions à celles du cours de l'élève (scans à intégrer).
+- Cours de référence : notation et présentation intégrées (voir `docs/methode-cours.md`). Les 12 mondes couvrent maintenant tout le plan du cours (compléter le carré, somme et produit, factorisation, fractions, bicarrées).
+- Pages 6 et 12 du cours éventuellement manquantes : à vérifier.
 - Vérifier le rendu réel sur le téléphone (polices, plein écran, installation).

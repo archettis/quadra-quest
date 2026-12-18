@@ -50,6 +50,20 @@ const TH=[
    {t:'Attention au zéro',h:()=>`<div class="box trap"><b class="lab">Piège classique</b>${EQ(`(${L(1,-2)})(${L(1,1)})`,'6')}<br>On ne peut <b>pas</b> écrire « ${M(`${L(1,-2)} = 6`)} ou ${M(`${L(1,1)} = 6`)} ».</div>
    <p>La règle marche <b>uniquement avec 0</b>. Ici il faut développer, ramener le 6 à gauche, puis résoudre avec ${D()} (le monde suivant).</p>`}
  ],
+ [ {t:'Le carré parfait',h:()=>`<p>Tu connais déjà cette identité remarquable. Lue <b>à l'envers</b>, elle permet de résoudre des équations :</p>
+   <div class="formula">${M(`${X2} + 6${X} + 9 = (${L(1,3)})<sup>2</sup>`)}</div>
+   <p>Pour reconnaître un carré parfait ${M(`${X2} + b${X} + c`)} : le terme du milieu est le <b>double</b> d'un nombre, et c est le <b>carré</b> de ce nombre.</p>
+   <p>Exemple : ${M(`${X2} ${MI} 10${X} + …`)} → 10 = 2 × 5, donc il faut ajouter ${M('5<sup>2</sup> = 25')}.</p>
+   <div class="box tip"><b class="lab">À retenir</b>Le nombre dans la parenthèse a le <b>signe du terme du milieu</b> : ${M(`${P(1,-10,25)} = (${L(1,-5)})<sup>2</sup>`)}.</div>`},
+   {t:'Résoudre un carré = un nombre',h:()=>`<p>Si le carré est déjà là, c'est facile :</p>
+   <div class="formula">${M(`(${L(1,2)})<sup>2</sup> = 9`)}<br>${M(`${L(1,2)} = 3`)} ou ${M(`${L(1,2)} = ${MI}3`)}<br>${M(`${X} = 1`)} ou ${M(`${X} = ${MI}5`)}</div>
+   <div class="box trap"><b class="lab">Trois cas</b>Nombre de droite <b>positif</b> : deux solutions (le ± de la racine). <b>Zéro</b> : une seule solution. <b>Négatif</b> : aucune, un carré n'est jamais négatif, donc ${M('S = ∅')}.</div>`},
+   {t:'Compléter le carré',h:()=>`<p>Pour résoudre ${EQ(P(1,6,5))}, on fait <b>apparaître</b> un carré parfait :</p>
+   <div class="steps"><div><b>1.</b> 6 = 2 × 3, donc on veut ${M(`(${L(1,3)})<sup>2</sup> = ${P(1,6,9)}`)}.</div>
+   <div><b>2.</b> On a 5 au lieu de 9 : ${EQ(`(${L(1,3)})<sup>2</sup> ${MI} 4`)}</div>
+   <div><b>3.</b> On isole : ${M(`(${L(1,3)})<sup>2</sup> = 4`)} → ${M(`${L(1,3)} = ± 2`)} → ${M(`${X} = ${MI}1`)} ou ${M(`${X} = ${MI}5`)}</div></div>
+   <div class="box tip"><b class="lab">Pourquoi ?</b>C'est exactement la méthode qui a permis de <b>démontrer la formule du Δ</b>. Tu la verras dans le monde suivant.</div>`}
+ ],
  [ {t:'Discriminant ou réalisant ?',h:()=>`<p>Ton prof dit peut-être <b>discriminant</b> (symbole <b>Δ</b>, « delta ») ou <b>réalisant</b> (symbole <b>ρ</b>, « rhô »). C'est <b>exactement le même nombre</b>, seul le nom change d'un livre à l'autre.</p>
    <p>Choisis le symbole utilisé en classe (tu pourras le changer dans ton profil) :</p>
    <div class="symbtn"><button class="btn ghost ${SYM==='Δ'?'on':''}" data-a="setsym" data-v="Δ">Δ discriminant</button><button class="btn ghost ${SYM==='ρ'?'on':''}" data-a="setsym" data-v="ρ">ρ réalisant</button></div>`},
@@ -76,6 +90,42 @@ const TH=[
    <p>Bouge les curseurs et regarde les points apparaître ou disparaître.</p>`,w:true},
    {t:'Lire un graphique',h:()=>`<div class="verdicts"><div class="verdict"><span class="pill p2">2 points</span> ${D()} &gt; 0, deux solutions</div><div class="verdict"><span class="pill p1">1 point</span> ${D()} = 0, le sommet est sur l'axe</div><div class="verdict"><span class="pill p0">0 point</span> ${D()} &lt; 0, la courbe passe au-dessus ou en dessous</div></div>
    <p>Et le sens ? Il dépend seulement du signe de <b>a</b> : si a &gt; 0, la parabole est ouverte vers le haut (∪, un sourire) ; si a &lt; 0, vers le bas (∩).</p>`}
+ ],
+ [ {t:'Somme et produit',h:()=>`<p>Sans résoudre ${EQ(P(1,-5,6))}, on peut déjà connaître la <b>somme</b> et le <b>produit</b> de ses solutions ${sub1} et ${sub2} :</p>
+   <div class="formula">${M(`S = ${sub1} + ${sub2} = ${frE(`${MI}b`,'a')}`)}<br>${M(`P = ${sub1} · ${sub2} = ${frE('c','a')}`)}</div>
+   <p>Ici : ${M('S = 5')} et ${M('P = 6')}. Les solutions sont 2 et 3.</p>
+   <div class="box trap"><b class="lab">Piège</b>La somme est ${MI}b/a, avec un <b>signe moins</b>. Le produit est c/a, sans signe.</div>`},
+   {t:'Trouver deux nombres',h:()=>`<p>Deux nombres de somme <b>S</b> et de produit <b>P</b> sont les solutions de :</p>
+   <div class="formula">${M(`${X2} ${MI} S${X} + P = 0`)}</div>
+   <p>Exemple : somme 7 et produit 12 → ${EQ(P(1,-7,12))} → les nombres sont 3 et 4.</p>
+   <p>Cela sert aussi à <b>vérifier</b> des solutions, ou à trouver un paramètre ${M('<i>m</i>')} : on écrit S et P en fonction de m, puis on utilise la condition de l'énoncé.</p>
+   <div class="box tip"><b class="lab">Astuce</b>Si ${M(`S² ${MI} 4P < 0`)}, aucun nombre réel ne convient (c'est le Δ !).</div>`},
+   {t:'Factoriser un trinôme',h:()=>`<p>Quand on connaît les solutions, on peut <b>factoriser</b> :</p>
+   <div class="formula">${D()} &gt; 0 : ${M(`a${X2} + b${X} + c = a(${X} ${MI} ${sub1})(${X} ${MI} ${sub2})`)}<br>${D()} = 0 : ${M(`a(${X} ${MI} ${X}<sub>0</sub>)<sup>2</sup>`)}<br>${D()} &lt; 0 : <b>impossible</b> dans ℝ</div>
+   <div class="box trap"><b class="lab">Piège</b>On <b>retranche</b> la solution : si ${M(`${X}<sub>1</sub> = ${MI}2`)}, la parenthèse est ${M(`(${L(1,2)})`)}. Et n'oublie pas le facteur <b>a</b> devant !</div>`}
+ ],
+ [ {t:'Les valeurs interdites',h:()=>`<p>On ne divise <b>jamais par zéro</b>. Dans une fraction, tout ce qui annule le dénominateur est interdit :</p>
+   <div class="formula">${M(frE(5,L(1,-3)))} existe si ${M(`${L(1,-3)} ≠ 0`)}, donc ${M(`${X} ≠ 3`)}</div>
+   <p>Ces restrictions s'appellent les <b>conditions d'existence</b>, notées <b>CE</b>.</p>
+   <div class="box tip"><b class="lab">Pour trouver les CE</b>On pose « dénominateur = 0 », on résout, et on interdit ces valeurs. Un dénominateur du second degré se résout comme les autres équations.</div>`},
+   {t:'Simplifier une fraction',h:()=>`<p>On simplifie seulement des <b>facteurs communs</b>, après avoir factorisé :</p>
+   <div class="formula">${M(frE(`(${L(1,-3)})(${L(1,2)})`,`(${L(1,-3)})(${L(1,1)})`))} = ${M(frE(L(1,2),L(1,1)))}</div>
+   <div class="box trap"><b class="lab">Piège</b>On ne barre jamais un ${X} ou un nombre qui fait partie d'une <b>somme</b> : ${M(frE(L(1,2),L(1,1)))} ne se simplifie plus. Seuls les <b>facteurs</b> (entre parenthèses) se barrent. Et on garde les CE du début.</div>`},
+   {t:'Résoudre en 5 étapes',h:()=>`<div class="steps"><div><b>1.</b> Écrire les <b>CE</b>.</div><div><b>2.</b> Mettre au <b>dénominateur commun</b> et supprimer les dénominateurs.</div><div><b>3.</b> Résoudre l'équation obtenue.</div><div><b>4.</b> <b>Vérifier</b> que chaque solution respecte les CE.</div><div><b>5.</b> Écrire <b>S</b>.</div></div>
+   <div class="box trap"><b class="lab">Le piège classique</b>Une solution qui annule un dénominateur est <b>rejetée</b>. Il arrive que toutes les solutions soient rejetées : alors ${M('S = ∅')}.</div>`}
+ ],
+ [ {t:'Poser t = x²',h:()=>`<p>Une équation <b>bicarrée</b> ne contient que ${M('<i>x</i><sup>4</sup>')}, ${X2} et un nombre :</p>
+   <div class="formula">${M(`${X}<sup>4</sup> ${MI} 13${X2} + 36 = 0`)}</div>
+   <p>On pose ${M(`t = ${X2}`)}, donc ${M(`${X}<sup>4</sup> = t<sup>2</sup>`)}. On obtient une équation du second degré :</p>
+   <div class="formula">${M(`t<sup>2</sup> ${MI} 13t + 36 = 0`)}</div>
+   <div class="box tip"><b class="lab">Note</b>On écrit aussi ${M('t ≥ 0')}, car t est un carré.</div>`},
+   {t:'Revenir à x',h:()=>`<p>Une fois les valeurs de t trouvées, on revient à ${X} avec ${M(`${X2} = t`)} :</p>
+   <div class="formula">${M('t = 9')} → ${M(`${X2} = 9`)} → ${M(`${X} = ± 3`)}<br>${M('t = 4')} → ${M(`${X2} = 4`)} → ${M(`${X} = ± 2`)}</div>
+   <div class="box trap"><b class="lab">Piège</b>Si ${M('t < 0')}, alors ${M(`${X2} = t`)} est <b>impossible</b> : aucune solution pour ce t. Si ${M('t = 0')} : une seule solution, ${M(`${X} = 0`)}.</div>`},
+   {t:'Degré supérieur',h:()=>`<p>Pour les équations de degré 3 ou plus, on <b>factorise</b> puis on applique le produit nul :</p>
+   <div class="formula">${M(`${X}<sup>3</sup> ${MI} 8${X2} + 16${X} = 0`)}<br>${M(`${X}(${P(1,-8,16)}) = 0`)}<br>${M(`${X} = 0`)} ou ${EQ(P(1,-8,16))}</div>
+   <p>Et quand l'exposant est un multiple, on pose ${M(`t = ${X}<sup>3</sup>`)} pour ${M(`${X}<sup>6</sup>`)}.</p>
+   <div class="box trap"><b class="lab">Piège</b>Ne <b>divise jamais par ${X}</b> : tu perdrais la solution 0. On le met en évidence à la place.</div>`}
  ],
  [ {t:'La méthode du boss',h:()=>`<p>Un problème, c'est une équation déguisée en histoire. Quatre étapes pour la démasquer :</p>
    <ol class="steps"><li>Choisis l'inconnue : « ${X} = … ».</li><li>Traduis l'énoncé en équation.</li><li>Résous (avec ${D()} si besoin).</li><li>Vérifie que la réponse a du sens : une longueur ou un temps négatif, ça n'existe pas !</li></ol>`},
