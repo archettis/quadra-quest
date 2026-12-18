@@ -1,0 +1,283 @@
+/* ===================== PARTIE MATHS (pure) ===================== */
+// PURE-START
+let SYM='Δ';
+const D=()=>SYM;
+const MI='−';
+const ri=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const nz=(a,b)=>{let v;do{v=ri(a,b)}while(v===0);return v};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const s=n=>(n<0?MI:'')+Math.abs(n);
+const pr=n=>n<0?'('+s(n)+')':String(n);
+const V=(v='x')=>`<i>${v}</i>`;
+const V2=(v='x')=>`<i>${v}</i><sup>2</sup>`;
+const X=V(), X2=V2();
+function term(c,d,first,v){if(!c)return'';const ac=Math.abs(c);let body=(d&&ac===1)?'':String(ac);body+=d===2?V2(v):d===1?V(v):'';return first?(c<0?MI:'')+body:' '+(c<0?MI:'+')+' '+body}
+function poly(list,v='x'){let o='',f=true;for(const [c,d] of list){if(!c)continue;o+=term(c,d,f,v);f=false}return o||'0'}
+const P=(a,b,c,v)=>poly([[a,2],[b,1],[c,0]],v);
+const L=(a,b,v)=>poly([[a,1],[b,0]],v);
+const M=h=>`<span class="m">${h}</span>`;
+const EQ=(l,r='0')=>M(`${l} = ${r}`);
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}
+const frE=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+function fq(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;if(d===1)return s(n);return (n<0?MI:'')+frE(Math.abs(n),d)}
+function setH(vals){
+  const arr=[];
+  for(const v of vals){const q=Array.isArray(v)?v:[v,1];const val=q[0]/q[1];if(!arr.some(o=>Math.abs(o.val-val)<1e-9))arr.push({q,val})}
+  arr.sort((x,y)=>x.val-y.val);
+  if(!arr.length)return M('S = ∅');
+  return M('S = { '+arr.map(o=>fq(o.q[0],o.q[1])).join(' ; ')+' }');
+}
+const chips=(a,b,c)=>`<span class="chips"><span class="chip ca">a = ${s(a)}</span><span class="chip cb">b = ${s(b)}</span><span class="chip cc">c = ${s(c)}</span></span>`;
+const isqrt=d=>Math.round(Math.sqrt(d));
+function parseNum(str){
+  str=String(str).replace(/−/g,'-').replace(/,/g,'.').replace(/\s/g,'');
+  if(/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(str)){const [a,b]=str.split('/').map(Number);return b===0?NaN:a/b}
+  if(/^-?\d+(\.\d+)?$/.test(str))return Number(str);
+  return NaN;
+}
+function uniqVals(a){const o=[];for(const v of a)if(!o.some(x=>Math.abs(x-v)<1e-9))o.push(v);return o}
+function checkAnswer(q,input){
+  if(q.k==='num'){const v=parseNum(input);return !isNaN(v)&&Math.abs(v-q.ans)<1e-9}
+  if(q.k==='set'){
+    const t=uniqVals(q.ans);
+    if(String(input).trim()==='∅')return t.length===0;
+    const parts=String(input).split(';').map(x=>x.trim()).filter(Boolean);
+    if(!parts.length)return false;
+    const vals=parts.map(parseNum);
+    if(vals.some(isNaN))return false;
+    const u=uniqVals(vals);
+    return u.length===t.length&&u.every(v=>t.some(x=>Math.abs(x-v)<1e-9));
+  }
+  return false;
+}
+function mcq(p,good,bads,ex,extra={}){
+  const seen=new Set([good]);const ds=[];
+  for(const b of bads){if(!seen.has(b)){seen.add(b);ds.push(b)}if(ds.length===3)break}
+  const ch=shuffle([good,...ds]);
+  return Object.assign({k:'mcq',p,ch,ans:ch.indexOf(good),ex},extra);
+}
+const tf=(p,truth,ex)=>({k:'mcq',p,ch:['Vrai','Faux'],ans:truth?0:1,ex,fixed:true});
+const yesno=(p,truth,ex)=>({k:'mcq',p,ch:['Oui','Non'],ans:truth?0:1,ex,fixed:true});
+
+/* ---------- générateurs d'équations ---------- */
+function genPos(){
+  if(Math.random()<.2){const p=nz(-5,5);let q;do{q=ri(-7,7)}while(q%2===0);return {a:2,b:-(2*p+q),c:p*q}}
+  const a=pick([1,1,1,-1,2]);let p=nz(-6,6),q;do{q=nz(-6,6)}while(q===p);
+  return {a,b:-a*(p+q),c:a*p*q};
+}
+function genZero(){const a=pick([1,1,-1,2]),p=nz(-6,6);return {a,b:-2*a*p,c:a*p*p}}
+function genNeg(){
+  const a=pick([1,1,2,-1]),b=ri(-5,5);
+  const base=Math.floor(b*b/(4*Math.abs(a)))+ri(1,4);
+  const c=a>0?base:-base;
+  return {a,b,c};
+}
+function deltaLines(a,b,c){
+  const d=b*b-4*a*c,fac=4*a*c;
+  return `${M(`${D()} = b<sup>2</sup> ${MI} 4ac = ${pr(b)}<sup>2</sup> ${MI} 4 · ${pr(a)} · ${pr(c)}`)}<br>${M(`${D()} = ${b*b} ${fac>=0?MI:'+'} ${Math.abs(fac)} = ${s(d)}`)}`;
+}
+function solveQ({a,b,c}){
+  const d=b*b-4*a*c;
+  let ex=`${chips(a,b,c)}<br>${deltaLines(a,b,c)}<br>`;
+  let ans,ansH;
+  if(d<0){ans=[];ansH=setH([]);ex+=`${D()} &lt; 0 : <b>aucune solution</b>. On s'arrête là !<br>${ansH}`}
+  else if(d===0){ans=[-b/(2*a)];ansH=setH([[-b,2*a]]);ex+=`${D()} = 0 : <b>une seule solution</b>.<br>${M(`${X} = ${frE(`${MI}b`,'2a')} = ${frE(s(-b),2*a)} = ${fq(-b,2*a)}`)}<br>${ansH}`}
+  else{
+    const r=isqrt(d);
+    ans=[(-b+r)/(2*a),(-b-r)/(2*a)];ansH=setH([[-b+r,2*a],[-b-r,2*a]]);
+    ex+=`${D()} &gt; 0 : <b>deux solutions</b>. ${M(`√${D()} = √${d} = ${r}`)}<br>`+
+      `${M(`${X}<sub>1</sub> = ${frE(`${s(-b)} + ${r}`,2*a)} = ${fq(-b+r,2*a)}`)}<br>`+
+      `${M(`${X}<sub>2</sub> = ${frE(`${s(-b)} ${MI} ${r}`,2*a)} = ${fq(-b-r,2*a)}`)}<br>${ansH}`;
+  }
+  return {k:'set',p:`Résous : ${EQ(P(a,b,c))}`,ans,ansH,ex,meta:{a,b,c}};
+}
+
+/* ---------- graphique SVG ---------- */
+function plotSVG(a,b,c,opt={}){
+  const W=320,H=250,x0=-7,x1=7,y0=-8,y1=8;
+  const sx=x=>(x-x0)/(x1-x0)*W, sy=y=>H-(y-y0)/(y1-y0)*H;
+  let g='';
+  for(let x=x0;x<=x1;x++)g+=`<line class="${x===0?'ax':'gr'}" x1="${sx(x)}" y1="0" x2="${sx(x)}" y2="${H}"/>`;
+  for(let y=y0;y<=y1;y++)g+=`<line class="${y===0?'ax':'gr'}" x1="0" y1="${sy(y)}" x2="${W}" y2="${sy(y)}"/>`;
+  for(let x=x0+1;x<x1;x++)if(x!==0)g+=`<text x="${sx(x)}" y="${sy(0)+13}" text-anchor="middle">${s(x)}</text>`;
+  for(let y=y0+2;y<y1;y+=2)if(y!==0)g+=`<text x="${sx(0)-5}" y="${sy(y)+3.5}" text-anchor="end">${s(y)}</text>`;
+  g+=`<text x="${W-6}" y="${sy(0)-6}" text-anchor="end" style="font-style:italic;font-size:13px">x</text>`;
+  let d='',pen=false;
+  for(let i=0;i<=280;i++){const x=x0+(x1-x0)*i/280,y=a*x*x+b*x+c;if(y<y0-2||y>y1+2){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}
+  g+=`<path class="cv" d="${d}"/>`;
+  if(opt.dots){const dd=b*b-4*a*c;if(dd>=0){const r=Math.sqrt(dd);for(const x of uniqVals([(-b+r)/(2*a),(-b-r)/(2*a)]))if(x>x0&&x<x1)g+=`<circle class="dot" cx="${sx(x)}" cy="${sy(0)}" r="6"/>`}}
+  return `<svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="Parabole">${g}</svg>`;
+}
+
+/* ---------- banque d'exercices ---------- */
+const NAMES=['Léo','Inès','Sam','Nora','Max','Lina','Noah','Jade'];
+const G={};
+/* Monde 1 : rappels */
+G.sq=()=>{const k=ri(2,9),t=pick(['p','n','x']);
+  if(t==='p')return {k:'num',p:`Calcule : ${M(`(${MI}${k})<sup>2</sup>`)}`,ans:k*k,ansH:M(String(k*k)),ex:`${M(`(${MI}${k})<sup>2</sup> = (${MI}${k}) · (${MI}${k}) = ${k*k}`)}<br>Moins fois moins donne plus : un carré n'est <b>jamais négatif</b>.`};
+  if(t==='n')return {k:'num',p:`Calcule : ${M(`${MI}${k}<sup>2</sup>`)}`,ans:-k*k,ansH:M(s(-k*k)),ex:`Sans parenthèses, le carré ne touche que le ${k} :<br>${M(`${MI}${k}<sup>2</sup> = ${MI}(${k} · ${k}) = ${MI}${k*k}`)}<br>Compare avec ${M(`(${MI}${k})<sup>2</sup> = ${k*k}`)} : les parenthèses changent tout !`};
+  return {k:'num',p:`Si ${M(`${X} = ${MI}${k}`)}, combien vaut ${M(X2)} ?`,ans:k*k,ansH:M(String(k*k)),ex:`On remplace ${X} par ${MI}${k} <b>avec des parenthèses</b> :<br>${M(`(${MI}${k})<sup>2</sup> = (${MI}${k}) · (${MI}${k}) = ${k*k}`)}`};
+};
+G.dev=()=>{const p=nz(-7,7),q=Math.abs(p),sg=p>0?'+':MI,good=P(1,2*p,p*p);
+  return mcq(`Développe : ${M(`(${L(1,p)})<sup>2</sup>`)}`,M(good),[M(P(1,0,p*p)),M(P(1,p,p*p)),M(P(1,-2*p,p*p)),M(P(1,2*p,-p*p))],
+  `On utilise ${M(`(a ${sg} b)<sup>2</sup> = a<sup>2</sup> ${sg} 2ab + b<sup>2</sup>`)} avec a = ${X} et b = ${q} :<br>${M(`${X2} ${sg} 2 · ${q} · ${X} + ${q}<sup>2</sup> = ${good}`)}<br><b>Piège :</b> ce n'est pas ${M(P(1,0,p*p))} ! Il ne faut pas oublier le double produit.`)};
+G.fact=()=>{const k=ri(2,9);
+  return mcq(`Factorise : ${M(P(1,0,-k*k))}`,M(`(${L(1,-k)})(${L(1,k)})`),[M(`(${L(1,-k)})<sup>2</sup>`),M(`(${L(1,k)})<sup>2</sup>`),M(`${X}(${L(1,-k*k)})`)],
+  `C'est une différence de deux carrés : ${M(`a<sup>2</sup> ${MI} b<sup>2</sup> = (a ${MI} b)(a + b)`)}.<br>Ici ${M(`${k*k} = ${k}<sup>2</sup>`)}, donc ${M(`${P(1,0,-k*k)} = (${L(1,-k)})(${L(1,k)})`)}`)};
+G.mev=()=>{const a=ri(1,5);let b;do{b=nz(-9,9)}while(gcd(a,b)!==1);
+  const good=M(`${X}(${L(a,b)})`);
+  const bads=[M(`${X}(${P(a,0,b)})`),M(`${X2}(${L(a,b)})`),a!==1?M(`${a}${X}(${L(1,b)})`):M(`${X}(${L(1,-b)})`),M(`${X2}(${L(1,b)})`)];
+  return mcq(`Mets ${X} en évidence : ${M(P(a,b,0))}`,good,bads,
+  `${X} est présent dans les deux termes : on le sort devant la parenthèse.<br>${M(`${P(a,b,0)} = ${good}`)}<br>Vérifie en redistribuant : ${M(`${X} · ${poly([[a,1]])} = ${poly([[a,2]])}`)} et ${M(`${X} · ${pr(b)} = ${poly([[b,1]])}`)} ✔`)};
+G.tf1=()=>{const k=ri(2,9);const T=[
+  [M(`(a + b)<sup>2</sup> = a<sup>2</sup> + b<sup>2</sup>`),false,`Faux ! ${M(`(a + b)<sup>2</sup> = a<sup>2</sup> + 2ab + b<sup>2</sup>`)}. N'oublie jamais le double produit 2ab.`],
+  [M(`(${L(1,-k)})(${L(1,k)}) = ${P(1,0,-k*k)}`),true,`Vrai : c'est ${M(`(a ${MI} b)(a + b) = a<sup>2</sup> ${MI} b<sup>2</sup>`)} avec b = ${k}.`],
+  [M(`(${MI}${k})<sup>2</sup> = ${MI}${k*k}`),false,`Faux : ${M(`(${MI}${k}) · (${MI}${k}) = ${k*k}`)}. Un carré n'est jamais négatif.`],
+  [M(`(${L(1,k)})<sup>2</sup> = ${P(1,2*k,k*k)}`),true,`Vrai : ${M(`${X2} + 2 · ${k} · ${X} + ${k}<sup>2</sup> = ${P(1,2*k,k*k)}`)}`],
+  [M(`${X} · ${X} = 2${X}`),false,`Faux : ${M(`${X} · ${X} = ${X2}`)}. Par contre ${M(`${X} + ${X} = 2${X}`)}.`],
+  [M(`${P(k,k*k,0)} = ${k}${X}(${L(1,k)})`),true,`Vrai : on a mis ${M(k+X)} en évidence. Vérifie : ${M(`${k}${X} · ${X} = ${k}${X2}`)} et ${M(`${k}${X} · ${k} = ${k*k}${X}`)}.`]
+];const [st,t,ex]=pick(T);return tf(`Vrai ou faux ?<div class="big">${st}</div>`,t,ex)};
+
+/* Monde 2 : a, b, c */
+function abcEx(a,b,c){let ex=`On compare avec la forme ${M(`a${X2} + b${X} + c = 0`)} :<br>${chips(a,b,c)}<br>Le signe devant un terme fait partie du nombre.`;
+  if(Math.abs(a)===1)ex+=` ${M((a<0?MI:'')+X2)} veut dire ${M((a<0?MI:'')+'1'+X2)}.`;
+  if(b===0||c===0)ex+=' Un terme absent a un coefficient égal à 0.';return ex}
+G.abc=()=>{const a=nz(-6,6),b=ri(-9,9),c=ri(-9,9),w=pick(['a','b','c']),v={a,b,c}[w];
+  return {k:'num',p:`Dans ${EQ(P(a,b,c))}, quelle est la valeur de <b class="co-${w}">${w}</b> ?`,ans:v,ansH:M(`${w} = ${s(v)}`),ex:abcEx(a,b,c)}};
+G.abcMix=()=>{const a=nz(-6,6),b=nz(-9,9),c=nz(-9,9);const perm=pick([[1,0,2],[2,1,0],[2,0,1],[1,2,0],[0,2,1]]);const T=[[a,2],[b,1],[c,0]];
+  const lhs=poly(perm.map(i=>T[i]));const w=pick(['a','b','c']),v={a,b,c}[w];
+  return {k:'num',p:`Les termes sont en désordre : ${EQ(lhs)}<br>Quelle est la valeur de <b class="co-${w}">${w}</b> ?`,ans:v,ansH:M(`${w} = ${s(v)}`),
+    ex:`On remet dans l'ordre (${X2}, puis ${X}, puis le nombre seul) :<br>${EQ(P(a,b,c))}<br>${abcEx(a,b,c)}`}};
+G.is2=()=>{const n1=nz(2,9),n2=nz(-9,9),k=ri(2,30);const T=[
+  [EQ(L(n1,n2)),false,`Il n'y a pas de ${X2} : c'est une équation du <b>premier</b> degré.`],
+  [EQ(X2,String(k)),true,`Oui, il y a un ${X2} (ici a = 1, b = 0 et c = ${MI}${k}).`],
+  [EQ(P(ri(1,5),n2,0)),true,`Oui : il y a un ${X2}. Que c = 0 ne pose aucun problème.`],
+  [EQ(`${X}<sup>3</sup> ${MI} ${n1}${X}`),false,`Non : la plus grande puissance est ${M(`${X}<sup>3</sup>`)}, c'est le 3e degré.`],
+  [EQ(`${X}(${L(1,n2)})`),true,`Oui : en développant, ${M(`${X} · ${X} = ${X2}`)} apparaît.`],
+  [EQ(`${k} ${MI} ${X2}`),true,`Oui : a = ${MI}1, b = 0, c = ${k}.`]
+];const [e,t,ex]=pick(T);return yesno(`Est-ce une équation du second degré ?<div class="big">${e}</div>`,t,ex)};
+G.form=()=>{const a=ri(1,5),b=nz(-9,9),c=nz(-9,9);
+  return mcq(`Écris sous la forme ${M(`a${X2} + b${X} + c = 0`)} :<div class="big">${EQ(P(a,0,c),poly([[b,1]]))}</div>`,EQ(P(a,-b,c)),[EQ(P(a,b,c)),EQ(P(a,-b,-c)),EQ(P(a,b,-c))],
+  `On fait passer ${M(poly([[b,1]]))} à gauche : quand un terme change de membre, il <b>change de signe</b>.<br>${EQ(P(a,-b,c))}`)};
+
+/* Monde 3 : équations incomplètes */
+G.xsq=()=>{const t=Math.random();
+  if(t<.65){const r=ri(1,12);return {k:'set',p:`Résous : ${EQ(X2,String(r*r))}`,ans:[r,-r],ansH:setH([-r,r]),ex:`Quel nombre au carré donne ${r*r} ? Il y en a <b>deux</b> : ${M(`${r}<sup>2</sup> = ${r*r}`)} et ${M(`(${MI}${r})<sup>2</sup> = ${r*r}`)}.<br>${setH([-r,r])}`}}
+  if(t<.85){const k=ri(1,30);return {k:'set',p:`Résous : ${EQ(X2,s(-k))}`,ans:[],ansH:setH([]),ex:`Un carré n'est <b>jamais négatif</b> : aucun nombre au carré ne donne ${MI}${k}.<br>${setH([])} (aucune solution). Sur le clavier, c'est la touche ∅.`}}
+  return {k:'set',p:`Résous : ${EQ(X2,'0')}`,ans:[0],ansH:setH([0]),ex:`Seul 0 au carré donne 0.<br>${setH([0])}`}};
+G.axc=()=>{const a=ri(2,5),r=ri(1,6),c=a*r*r;
+  if(Math.random()<.2)return {k:'set',p:`Résous : ${EQ(P(a,0,c))}`,ans:[],ansH:setH([]),ex:`On isole ${X2} : ${M(`${a}${X2} = ${MI}${c}`)}, donc ${M(`${X2} = ${MI}${c/a}`)}.<br>Un carré ne peut pas être négatif : ${setH([])}`};
+  return {k:'set',p:`Résous : ${EQ(P(a,0,-c))}`,ans:[r,-r],ansH:setH([-r,r]),ex:`1. On isole ${X2} : ${M(`${a}${X2} = ${c}`)}<br>2. On divise par ${a} : ${M(`${X2} = ${r*r}`)}<br>3. Deux nombres au carré donnent ${r*r} : ${M(`${X} = ${r}`)} ou ${M(`${X} = ${MI}${r}`)}<br>${setH([-r,r])}`}};
+G.axbx=()=>{const a=ri(1,4),m=nz(-9,9),b=a*m;
+  return {k:'set',p:`Résous : ${EQ(P(a,b,0))}`,ans:[0,-m],ansH:setH([0,-m]),ex:`1. On met ${X} en évidence : ${EQ(`${X}(${L(a,b)})`)}<br>2. Produit nul : ${M(`${X} = 0`)} ou ${EQ(L(a,b))}<br>3. ${EQ(L(a,b))} donne ${M(`${X} = ${s(-m)}`)}<br>${setH([0,-m])}<br><b>Piège :</b> ne divise jamais par ${X}, tu perdrais la solution 0 !`}};
+G.meth=()=>{const t=pick(['b0','c0','full']),a=ri(1,5);let e;
+  if(t==='b0')e=P(a,0,nz(-20,20));else if(t==='c0')e=P(a,nz(-9,9),0);else e=P(a,nz(-9,9),nz(-9,9));
+  const C=[`Isoler ${X2}, puis chercher les nombres dont le carré convient`,`Mettre ${X} en évidence, puis utiliser le produit nul`,`Calculer ${D()} = b<sup>2</sup> ${MI} 4ac, puis utiliser la formule`];
+  const ex={b0:`Il n'y a pas de terme en ${X} (b = 0) : on isole ${X2}.`,c0:`Il n'y a pas de nombre seul (c = 0) : ${X} est dans chaque terme, on le met en évidence.`,full:`Les trois termes sont présents : on passe par ${D()}. C'est la méthode qui marche à tous les coups.`}[t];
+  return {k:'mcq',p:`Quelle est la méthode la plus rapide pour résoudre ${EQ(e)} ?`,ch:C,ans:{b0:0,c0:1,full:2}[t],fixed:true,ex}};
+
+/* Monde 4 : produit nul */
+G.pn1=()=>{const p=nz(-9,9);let q;do{q=nz(-9,9)}while(q===p);
+  return {k:'set',p:`Résous : ${EQ(`(${L(1,-p)})(${L(1,-q)})`)}`,ans:[p,q],ansH:setH([p,q]),ex:`Produit nul : un des deux facteurs vaut 0.<br>${EQ(L(1,-p))} → ${M(`${X} = ${s(p)}`)}<br>${EQ(L(1,-q))} → ${M(`${X} = ${s(q)}`)}<br>${setH([p,q])}<br><b>Astuce :</b> la solution a le signe <b>inverse</b> de celui dans la parenthèse.`}};
+G.pn2=()=>{const m=ri(2,5);let n,q;
+  do{if(Math.random()<.7)n=m*nz(-5,5);else{do{n=nz(-9,9)}while(n%m===0)}q=nz(-8,8)}while(Math.abs(n/m+q)<1e-9);
+  return {k:'set',p:`Résous : ${EQ(`(${L(m,-n)})(${L(1,q)})`)}`,ans:[n/m,-q],ansH:setH([[n,m],-q]),
+    ex:`${EQ(L(m,-n))} → ${M(`${m}${X} = ${s(n)}`)} → ${M(`${X} = ${frE(s(n),m)} = ${fq(n,m)}`)}<br>${EQ(L(1,q))} → ${M(`${X} = ${s(-q)}`)}<br>${setH([[n,m],-q])}`+(n%m?'<br>Une fraction est une réponse valable : tape-la avec la touche « / ».':'')}};
+G.pn3=()=>{const p=nz(-9,9),k=pick([1,1,2,3]);const lhs=`${k===1?'':k}${X}(${L(1,-p)})`;
+  return {k:'set',p:`Résous : ${EQ(lhs)}`,ans:[0,p],ansH:setH([0,p]),ex:`Les facteurs sont ${k===1?'':`${k}, `}${X} et ${M(`(${L(1,-p)})`)}.${k>1?` ${k} ne vaut jamais 0.`:''}<br>${M(`${X} = 0`)} ou ${EQ(L(1,-p))} → ${M(`${X} = ${s(p)}`)}<br>${setH([0,p])}<br>N'oublie pas la solution 0 !`}};
+G.pntf=()=>{const p=ri(2,9),q=ri(1,9),k=ri(2,12);const T=[
+  [`Si ${M('A · B = 0')}, alors ${M('A = 0')} ou ${M('B = 0')}.`,true,`Vrai : c'est la règle du produit nul. Pour qu'un produit fasse 0, un des facteurs doit valoir 0.`],
+  [`${EQ(`(${L(1,-p)})(${L(1,q)})`,String(k))}, donc ${EQ(L(1,-p),String(k))} ou ${EQ(L(1,q),String(k))}.`,false,`Faux ! La règle du produit nul ne marche <b>qu'avec 0</b>. Ici il faut d'abord développer et tout ramener à gauche pour obtenir « = 0 ».`],
+  [`${EQ(`(${L(1,-p)})(${L(1,p)})`)} a pour solutions ${p} et ${MI}${p}.`,true,`Vrai : ${M(`${X} ${MI} ${p} = 0`)} donne ${p} et ${M(`${X} + ${p} = 0`)} donne ${MI}${p}.`],
+  [`${EQ(`(${L(1,p)})(${L(1,-q)})`)} a pour solutions ${p} et ${MI}${q}.`,false,`Faux : on prend le signe inverse. ${M(`${X} + ${p} = 0`)} donne ${M(`${X} = ${MI}${p}`)} et ${M(`${X} ${MI} ${q} = 0`)} donne ${M(`${X} = ${q}`)}.`],
+  [`${EQ(`${X}(${L(1,-p)})`)} a une seule solution : ${p}.`,false,`Faux : ${M(`${X} = 0`)} est aussi une solution ! ${setH([0,p])}`]
+];const [st,t,ex]=pick(T);return tf(`Vrai ou faux ?<div class="big">${st}</div>`,t,ex)};
+
+/* Monde 5 : Δ */
+G.dcalc=()=>{const a=nz(-4,4),b=ri(-9,9),c=nz(-9,9),d=b*b-4*a*c;
+  return {k:'num',p:`Calcule ${D()} pour ${EQ(P(a,b,c))}`,ans:d,ansH:M(`${D()} = ${s(d)}`),ex:`${chips(a,b,c)}<br>${deltaLines(a,b,c)}<br><b>Astuce :</b> mets toujours les nombres négatifs entre parenthèses.`}};
+const NB=['2 solutions','1 seule solution','Aucune solution'];
+const nbIdx=d=>d>0?0:d===0?1:2;
+const nbEx=d=>d>0?`${D()} &gt; 0 → <b>2 solutions</b>.`:d===0?`${D()} = 0 → <b>1 seule solution</b>.`:`${D()} &lt; 0 → <b>aucune solution</b> (S = ∅).`;
+G.dnum=()=>{const t=pick([0,0,1,2,2]);const d=t===0?ri(1,80):t===1?0:-ri(1,80);
+  return {k:'mcq',p:`Pour une équation, on a trouvé ${M(`${D()} = ${s(d)}`)}. Combien a-t-elle de solutions ?`,ch:NB,ans:nbIdx(d),fixed:true,ex:nbEx(d)+` Le signe de ${D()} suffit, pas besoin de calculer les solutions.`}};
+G.dnum2=()=>{const E=pick([genPos,genZero,genNeg,genPos,genNeg])();const d=E.b*E.b-4*E.a*E.c;
+  return {k:'mcq',p:`Combien de solutions a l'équation ${EQ(P(E.a,E.b,E.c))} ?`,ch:NB,ans:nbIdx(d),fixed:true,ex:`${chips(E.a,E.b,E.c)}<br>${deltaLines(E.a,E.b,E.c)}<br>${nbEx(d)}`,meta:E}};
+G.derr=()=>{const nm=pick(NAMES),v=pick(['b','c']),a=ri(1,4);let b,c,shown;
+  if(v==='b'){b=-ri(2,7);c=nz(-6,6);const fac=4*a*c;shown=`${M(`${D()} = ${pr(b)}<sup>2</sup> ${MI} 4 · ${a} · ${pr(c)} = ${MI}${b*b} ${fac>=0?MI:'+'} ${Math.abs(fac)} = ${s(-b*b-fac)}`)}`}
+  else{c=-ri(2,9);b=nz(-7,7);const fac=Math.abs(4*a*c);shown=`${M(`${D()} = ${pr(b)}<sup>2</sup> ${MI} 4 · ${a} · ${pr(c)} = ${b*b} ${MI} ${fac} = ${s(b*b-fac)}`)}`}
+  const errB=`${M(`${pr(b)}<sup>2</sup>`)} vaut ${b*b}, pas ${MI}${b*b}`;
+  const errC=`${M(`${MI}4 · ${a} · ${pr(c)}`)} : il faut faire attention au signe de c`;
+  const C=[errB,errC,`Il fallait calculer ${M('b<sup>2</sup> + 4ac')}`,`Il n'y a aucune erreur`];
+  return {k:'mcq',p:`${nm} calcule ${D()} pour ${EQ(P(a,b,c))} et écrit :<div class="big">${shown}</div>Où est l'erreur ?`,ch:C,ans:v==='b'?0:1,fixed:true,
+    ex:(v==='b'?`Un carré n'est jamais négatif : ${M(`${pr(b)}<sup>2</sup> = ${b*b}`)}.`:`c est négatif : ${M(`${MI}4 · ${a} · ${pr(c)} = +${Math.abs(4*a*c)}`)} (moins fois moins donne plus).`)+`<br>Le bon calcul :<br>${deltaLines(a,b,c)}`}};
+
+/* Monde 6 : formule */
+G.solve=()=>solveQ(genPos());
+G.solve0=()=>solveQ(genZero());
+G.solveNeg=()=>solveQ(genNeg());
+G.order=()=>({k:'order',p:'Remets les étapes de la méthode complète dans le bon ordre',items:['Repérer a, b et c',`Calculer ${D()} = b<sup>2</sup> ${MI} 4ac`,`Regarder le signe de ${D()}`,`Calculer ${X}<sub>1</sub> et ${X}<sub>2</sub> avec la formule`,'Écrire l’ensemble des solutions S'],
+  ex:`On repère d'abord a, b et c, puis on calcule ${D()}. Son signe dit combien il y a de solutions : s'il est négatif, on s'arrête. Sinon on applique la formule et on termine par S = { … }.`});
+G.formula=()=>{const good=M(`${X} = ${frE(`${MI}b ± √${D()}`,'2a')}`);
+  return mcq('Quelle est la bonne formule pour trouver les solutions ?',good,[M(`${X} = ${frE(`b ± √${D()}`,'2a')}`),M(`${X} = ${frE(`${MI}b ± ${D()}`,'2a')}`),M(`${X} = ${MI}b ± ${frE(`√${D()}`,'2a')}`),M(`${X} = ${frE(`${MI}b ± √${D()}`,'a')}`)],
+  `La formule : ${good}<br>• le <b>${MI}b</b> : on prend l'opposé de b ;<br>• la <b>racine</b> de ${D()} ;<br>• et <b>tout</b> est divisé par <b>2a</b> (la grande barre passe sous tout le numérateur).`)};
+G.x1=()=>{const a=pick([1,1,2]);let p=nz(-6,6),q;do{q=nz(-6,6)}while(q===p);const b=-a*(p+q),c=a*p*q,d=b*b-4*a*c,r=isqrt(d);
+  return {k:'num',p:`Pour ${EQ(P(a,b,c))}, on a trouvé ${M(`${D()} = ${d}`)}.<br>Calcule ${M(`${X}<sub>1</sub> = ${frE(`${MI}b + √${D()}`,'2a')}`)}`,ans:(-b+r)/(2*a),ansH:M(`${X}<sub>1</sub> = ${fq(-b+r,2*a)}`),
+    ex:`${chips(a,b,c)}<br>${M(`√${D()} = √${d} = ${r}`)}<br>${M(`${X}<sub>1</sub> = ${frE(`${MI}(${s(b)}) + ${r}`,`2 · ${a}`)} = ${frE(`${s(-b)} + ${r}`,2*a)} = ${fq(-b+r,2*a)}`)}`}};
+
+/* Monde 7 : paraboles */
+function genGraph(type){
+  const a=pick([1,-1,.5,-.5]);
+  if(type===2){let p,q;do{p=ri(-6,4);q=ri(p+2,Math.min(6,p+6))}while(Math.abs(a)*((q-p)/2)**2>8);return {a,b:-a*(p+q),c:a*p*q,r:[p,q]}}
+  if(type===1){const h=ri(-5,5);return {a,b:-2*a*h,c:a*h*h,r:[h]}}
+  const h=ri(-4,4),k=Math.sign(a)*ri(1,4);return {a,b:-2*a*h,c:a*h*h+k,r:[]};
+}
+G.gcount=()=>{const t=pick([2,2,1,0]),E=genGraph(t);
+  return {k:'mcq',p:`Voici la parabole liée à une équation ${M(`a${X2} + b${X} + c = 0`)}. Combien a-t-elle de solutions ?${plotSVG(E.a,E.b,E.c)}`,ch:NB,ans:[2,1,0].indexOf(t),fixed:true,
+    ex:`Les solutions sont les endroits où la parabole <b>touche l'axe des ${X}</b> (l'axe horizontal).<br>`+(t===2?`Ici elle le coupe en <b>2 points</b> (${s(E.r[0])} et ${s(E.r[1])}) : ${D()} &gt; 0.`:t===1?`Ici elle le touche en <b>1 seul point</b> (son sommet, en ${s(E.r[0])}) : ${D()} = 0.`:`Ici elle ne le touche <b>jamais</b> : ${D()} &lt; 0, aucune solution.`)+plotSVG(E.a,E.b,E.c,{dots:true})}};
+G.groots=()=>{const E=genGraph(2);
+  return {k:'set',p:`Lis sur le graphique les solutions de l'équation ${M(`a${X2} + b${X} + c = 0`)}${plotSVG(E.a,E.b,E.c)}`,ans:E.r,ansH:setH(E.r),
+    ex:`La parabole coupe l'axe des ${X} en ${s(E.r[0])} et en ${s(E.r[1])}.<br>${setH(E.r)}${plotSVG(E.a,E.b,E.c,{dots:true})}`}};
+G.gtf=()=>{const t=pick(['neg','zero','pos']);const C=[`ne touche jamais l'axe des ${X}`,`touche l'axe des ${X} en un seul point`,`coupe l'axe des ${X} en deux points`,`est forcément ouverte vers le bas`];
+  const sign={neg:'&lt; 0',zero:'= 0',pos:'&gt; 0'}[t];
+  return {k:'mcq',p:`Si ${M(`${D()} ${sign}`)}, la parabole…`,ch:C,ans:{neg:0,zero:1,pos:2}[t],fixed:true,
+    ex:`${D()} ${sign} → ${['aucune solution','une seule solution','deux solutions'][{neg:0,zero:1,pos:2}[t]]}, donc la parabole ${C[{neg:0,zero:1,pos:2}[t]]}. Le sens d'ouverture dépend du signe de <b>a</b>, pas de ${D()}.`}};
+G.gopen=()=>{const a=nz(-5,5),b=ri(-6,6),c=ri(-6,6);
+  return {k:'mcq',p:`La parabole de ${M(`y = ${P(a,b,c)}`)} est ouverte…`,ch:['vers le haut (∪)','vers le bas (∩)'],ans:a>0?0:1,fixed:true,
+    ex:`On regarde seulement le signe de <b>a</b> : ici a = ${s(a)}.<br>a &gt; 0 → ouverte vers le haut (∪, comme un sourire) ; a &lt; 0 → vers le bas (∩).`}};
+
+/* Monde 8 : problèmes */
+function probSolve(b,c,v='x'){const d=b*b-4*c,r=isqrt(d);return `${M(`${D()} = ${pr(b)}<sup>2</sup> ${MI} 4 · 1 · ${pr(c)} = ${d}`)} → ${M(`√${D()} = ${r}`)}<br>${M(`${V(v)} = ${frE(`${s(-b)} ± ${r}`,2)}`)} → ${M(`${V(v)} = ${fq(-b+r,2)}`)} ou ${M(`${V(v)} = ${fq(-b-r,2)}`)}`}
+G.pbBase=()=>{const x=ri(3,12),d=ri(1,6),A=x*(x+d);
+  return {k:'num',p:`Tu construis une base rectangulaire. Sa longueur a <b>${d} bloc${d>1?'s':''} de plus</b> que sa largeur et elle couvre <b>${A} blocs</b>. Quelle est sa largeur (en blocs) ?`,ans:x,ansH:M(`${x} blocs`),
+    ex:`Inconnue : ${X} = la largeur. La longueur vaut ${M(L(1,d))}.<br>Aire = largeur × longueur : ${M(`${X}(${L(1,d)}) = ${A}`)} → ${EQ(P(1,d,-A))}<br>${probSolve(d,-A)}<br>Une largeur ne peut pas être négative : <b>${x} blocs</b>.`}};
+G.pbCar=()=>{const t=ri(2,10),k=ri(1,8),Dd=t*t+k*t;
+  return {k:'num',p:`Au départ d'une course, ta voiture a parcouru ${M(`d = ${P(1,k,0,'t')}`)} mètres après ${M(V('t'))} secondes. Au bout de combien de secondes a-t-elle parcouru <b>${Dd} m</b> ?`,ans:t,ansH:M(`${t} s`),
+    ex:`On cherche ${M(V('t'))} tel que ${M(`${P(1,k,0,'t')} = ${Dd}`)} → ${EQ(P(1,k,-Dd,'t'))}<br>${probSolve(k,-Dd,'t')}<br>Un temps négatif n'a pas de sens : <b>${t} secondes</b>.`}};
+G.pbFlare=()=>{const k=ri(4,12);
+  return {k:'num',p:`Tu tires une fusée éclairante vers le ciel. Sa hauteur (en m) après ${M(V('t'))} secondes vaut ${M(`h = ${P(-1,k,0,'t')}`)}. Après combien de secondes retombe-t-elle au sol ?`,ans:k,ansH:M(`${k} s`),
+    ex:`Au sol, la hauteur vaut 0 : ${EQ(P(-1,k,0,'t'))}<br>On met ${M(V('t'))} en évidence : ${EQ(`${V('t')}(${L(-1,k,'t')})`)}<br>${M(`${V('t')} = 0`)} (le départ) ou ${M(`${V('t')} = ${k}`)}<br>Elle retombe après <b>${k} secondes</b>.`}};
+G.pbFlare2=()=>{let p,q;do{p=ri(1,7);q=ri(p+1,9)}while(p+q>14);const k=p+q,H=p*q;
+  return {k:'set',p:`La hauteur (en m) d'une fusée éclairante après ${M(V('t'))} secondes vaut ${M(`h = ${P(-1,k,0,'t')}`)}. À quels moments est-elle à <b>${H} m</b> de haut ? (donne les deux)`,ans:[p,q],ansH:setH([p,q]),
+    ex:`${M(`${P(-1,k,0,'t')} = ${H}`)} → ${EQ(P(-1,k,-H,'t'))}<br>On multiplie tout par ${MI}1 (plus simple) : ${EQ(P(1,-k,H,'t'))}<br>${probSolve(-k,H,'t')}<br>Deux moments : à <b>${p} s</b> en montant et à <b>${q} s</b> en redescendant.`}};
+G.pbZomb=()=>{const n=ri(4,12),C=n*(n-1)/2;
+  return {k:'num',p:`Dans un tournoi de survie, chaque joueur affronte chaque autre joueur une seule fois. Avec ${M(V('n'))} joueurs, il y a ${M(frE(`${V('n')}(${V('n')} ${MI} 1)`,2))} combats. Il y a eu <b>${C} combats</b>. Combien y avait-il de joueurs ?`,ans:n,ansH:M(`${n} joueurs`),
+    ex:`${M(`${frE(`${V('n')}(${V('n')} ${MI} 1)`,2)} = ${C}`)} → ${M(`${V('n')}(${V('n')} ${MI} 1) = ${2*C}`)} → ${EQ(P(1,-1,-2*C,'n'))}<br>${probSolve(-1,-2*C,'n')}<br>Un nombre de joueurs est positif : <b>${n} joueurs</b>.`}};
+G.pbNum=()=>{const n=ri(3,15),N=n*(n+1);
+  return {k:'num',p:`Tu trouves deux coffres dont les numéros se suivent (par exemple 7 et 8). Le produit de leurs numéros vaut <b>${N}</b>. Quel est le plus petit numéro ?`,ans:n,ansH:M(String(n)),
+    ex:`Inconnue : ${X} = le plus petit numéro, l'autre vaut ${M(L(1,1))}.<br>${M(`${X}(${L(1,1)}) = ${N}`)} → ${EQ(P(1,1,-N))}<br>${probSolve(1,-N)}<br>Un numéro de coffre est positif : <b>${n}</b> (et ${n+1}).`}};
+
+const W=[
+  {name:'Camp de base',sub:'Les rappels indispensables',icon:'⛺',color:'#6cc24a',gens:['sq','dev','fact','mev','tf1']},
+  {name:'Forêt des coefficients',sub:'Reconnaître a, b et c',icon:'🌲',color:'#38c48b',gens:['abc','abcMix','is2','form']},
+  {name:'Grottes incomplètes',sub:'Quand il manque un terme',icon:'🦇',color:'#a4adc2',gens:['xsq','axc','axbx','meth']},
+  {name:'Pont du produit nul',sub:'La règle A · B = 0',icon:'🌉',color:'#d79a5c',gens:['pn1','pn2','pn3','pntf']},
+  {name:'Mine du Δ',sub:'Le détecteur de solutions',icon:'💎',color:'#4fd8e0',gens:['dcalc','dnum','dnum2','derr']},
+  {name:'Circuit de la formule',sub:'Résoudre n’importe quelle équation',icon:'🏁',color:'#ff7a45',gens:['solve','solve','solve0','solveNeg','order','formula','x1']},
+  {name:'Vallée des paraboles',sub:'Voir les solutions sur un graphique',icon:'⛰️',color:'#7aa8ff',gens:['gcount','groots','gtf','gopen']},
+  {name:'Labo infecté',sub:'Problèmes : le boss final',icon:'☣️',color:'#b97cff',gens:['pbBase','pbCar','pbFlare','pbFlare2','pbZomb','pbNum']}
+];
+const GEN_WORLD={};W.forEach((w,i)=>w.gens.forEach(g=>GEN_WORLD[g]=i));
+function makeQ(g){const q=G[g]();q.g=g;q.w=GEN_WORLD[g];return q}
+// PURE-END
